@@ -204,7 +204,9 @@ if ($dbDriver === 'sqlite') {
     }
 }
 
-// สร้างตารางสำหรับระบบฐานข้อมูลที่ใช้งาน
+// ตรวจสอบและสร้างโครงสร้างฐานข้อมูล (รันเฉพาะเมื่อยังไม่เคยสร้าง เพื่อให้การสลับหน้าและเปลี่ยนโหมดทำงานได้อย่างรวดเร็วทันที)
+$dbInitLock = (!empty($dbDir) ? $dbDir : __DIR__ . '/../data') . '/.db_ready_v20';
+if (!file_exists($dbInitLock)) {
 if ($dbDriver === 'mysql') {
     $pdo->exec("
     CREATE TABLE IF NOT EXISTS users (
@@ -672,6 +674,10 @@ if ($vehCount == 0) {
     foreach ($defaultVehicles as $v) {
         $stmtVeh->execute($v);
     }
+}
+
+    // บันทึก Lock File แสดงว่าระบบโครงสร้างฐานข้อมูลพร้อมทำงานแล้ว
+    @file_put_contents($dbInitLock, date('Y-m-d H:i:s'));
 }
 
 // ระบบคำขอใช้รถยนต์เริ่มต้นในสถานะว่าง พร้อมรับการจองจริงใหม่ (Clean Slate for Real Bookings)
