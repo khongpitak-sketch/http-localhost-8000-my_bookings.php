@@ -203,7 +203,9 @@ require_once __DIR__ . '/includes/header.php';
                     <tr>
                         <td data-sort-value="<?= htmlspecialchars($b['doc_no'] ?? '') ?>">
                             <strong class="text-secondary"><?= htmlspecialchars($b['doc_no'] ?? '-') ?></strong>
-                            <div class="small text-muted"><?= thaiDateShort($b['created_date']) ?></div>
+                            <div class="small text-muted" title="วันและเวลาที่ส่งข้อมูลการจอง">
+                                <i class="fas fa-clock text-primary me-1"></i><?= thaiDateTimeShort($b['created_at'] ?? $b['created_date']) ?>
+                            </div>
                         </td>
                         <td data-sort-value="<?= htmlspecialchars($b['plate_number'] . ' ' . $b['brand_model']) ?>">
                             <strong class="text-primary"><?= htmlspecialchars($b['plate_number']) ?></strong>

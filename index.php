@@ -184,6 +184,7 @@ foreach ($eventsData as $ev) {
                     <a href="booking_detail.php?id=<?= $b['id'] ?>" class="list-group-item list-group-item-action px-2 py-3 border-bottom">
                         <div class="d-flex w-100 justify-content-between align-items-center mb-1">
                             <span class="badge bg-light text-dark border"><?= htmlspecialchars($b['doc_no'] ?? '-') ?></span>
+                            <small class="text-muted" style="font-size: 0.75rem;" title="ส่งข้อมูลเมื่อ"><i class="fas fa-clock text-primary me-1"></i><?= thaiDateTimeShort($b['created_at'] ?? $b['created_date']) ?></small>
                             <div><?= getStatusBadge($b['status'], $b) ?></div>
                         </div>
                         <h6 class="mb-1 text-primary fw-bold fs-6"><?= htmlspecialchars($b['plate_number']) ?></h6>

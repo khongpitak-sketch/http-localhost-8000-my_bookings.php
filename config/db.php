@@ -713,6 +713,21 @@ function thaiDateShort($date) {
     return date('j', $time) . ' ' . $thaiMonthsShort[(int)date('n', $time)] . ' ' . (date('Y', $time) + 543);
 }
 
+function thaiDateTimeShort($datetime) {
+    if (!$datetime || $datetime == '0000-00-00 00:00:00') return '-';
+    $time = strtotime($datetime);
+    $thaiMonthsShort = [
+        1 => 'ม.ค.', 2 => 'ก.พ.', 3 => 'มี.ค.', 4 => 'เม.ย.',
+        5 => 'พ.ค.', 6 => 'มิ.ย.', 7 => 'ก.ค.', 8 => 'ส.ค.',
+        9 => 'ก.ย.', 10 => 'ต.ค.', 11 => 'พ.ย.', 12 => 'ธ.ค.'
+    ];
+    $datePart = date('j', $time) . ' ' . $thaiMonthsShort[(int)date('n', $time)] . ' ' . (date('Y', $time) + 543);
+    if (strlen($datetime) > 10) {
+        return $datePart . ' ' . date('H:i', $time) . ' น.';
+    }
+    return $datePart;
+}
+
 // ฟังก์ชันแสดงป้ายสถานะ
 function getStatusBadge($status, $bookingOrEndTime = null) {
     $endDatetime = null;

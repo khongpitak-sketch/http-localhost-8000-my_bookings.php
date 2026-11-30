@@ -317,6 +317,9 @@ require_once __DIR__ . '/includes/header.php';
                         <tr>
                             <td data-sort-value="<?= htmlspecialchars($b['doc_no'] ?? '') ?>">
                                 <span class="fw-bold"><?= htmlspecialchars($b['doc_no'] ?? '-') ?></span>
+                                <div class="small text-muted" style="font-size: 0.78rem;" title="วันและเวลาที่ส่งข้อมูลการจอง">
+                                    <i class="fas fa-clock text-primary me-1"></i><?= thaiDateTimeShort($b['created_at'] ?? $b['created_date']) ?>
+                                </div>
                             </td>
                             <td data-sort-value="<?= htmlspecialchars($b['requester_name']) ?>">
                                 <div class="fw-semibold"><?= htmlspecialchars($b['requester_name']) ?></div>

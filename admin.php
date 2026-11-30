@@ -386,6 +386,9 @@ require_once __DIR__ . '/includes/header.php';
                                 <td data-sort-value="<?= $b['id'] ?>">
                                     <span class="badge bg-light text-dark border"><?= htmlspecialchars($b['doc_no'] ?? '-') ?></span>
                                     <div class="small text-muted">ID: #<?= $b['id'] ?></div>
+                                    <div class="small text-secondary mt-1" style="font-size: 0.78rem;" title="วันและเวลาที่ส่งข้อมูลการจอง">
+                                        <i class="fas fa-clock text-primary me-1"></i><?= thaiDateTimeShort($b['created_at'] ?? $b['created_date']) ?>
+                                    </div>
                                 </td>
                                 <td data-sort-value="<?= htmlspecialchars($b['requester_name']) ?>">
                                     <strong><?= htmlspecialchars($b['requester_name']) ?></strong>

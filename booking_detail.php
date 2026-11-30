@@ -189,6 +189,9 @@ require_once __DIR__ . '/includes/header.php';
             <div class="d-flex flex-wrap justify-content-between align-items-center pb-3 mb-3 border-bottom">
                 <div>
                     <span class="badge bg-secondary mb-1">เลขที่: <?= htmlspecialchars($booking['doc_no'] ?? '-') ?></span>
+                    <span class="badge bg-light text-dark border mb-1 ms-1">
+                        <i class="fas fa-clock text-primary me-1"></i>ส่งข้อมูลเมื่อ: <?= thaiDateTimeShort($booking['created_at'] ?? $booking['created_date']) ?>
+                    </span>
                     <h4 class="fw-bold mb-0 text-dark">คำขออนุญาตใช้รถยนต์</h4>
                 </div>
                 <div class="d-flex align-items-center gap-2 mt-2 mt-md-0">

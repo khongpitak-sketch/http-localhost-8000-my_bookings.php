@@ -177,16 +177,17 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 try {
                     $pdo->beginTransaction();
 
-                    // บันทึกคำขอพร้อมข้อมูลความปลอดภัย (IP Address, User Agent)
+                    // บันทึกคำขอพร้อมข้อมูลความปลอดภัย (IP Address, User Agent) และเวลาส่งข้อมูล
                     $todayDate = date('Y-m-d');
+                    $nowDateTime = date('Y-m-d H:i:s');
                     $insertBooking = $pdo->prepare("
                         INSERT INTO bookings (
-                            doc_no, created_date, user_id, requester_name, requester_position, requester_department,
+                            doc_no, created_date, created_at, user_id, requester_name, requester_position, requester_department,
                             requester_phone, vehicle_id, plate_number, purpose, route_from, route_to, start_datetime, end_datetime,
                             passenger_count, passenger_names, controller_name, status,
                             client_ip, user_agent, is_flagged_fake
                         ) VALUES (
-                            ?, ?, ?, ?, ?, ?,
+                            ?, ?, ?, ?, ?, ?, ?,
                             ?, ?, ?, ?, ?, ?, ?, ?,
                             ?, ?, ?, 'pending_facility',
                             ?, ?, 0
@@ -195,6 +196,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                     $insertBooking->execute([
                         $docNo,
                         $todayDate,
+                        $nowDateTime,
                         $validUserId,
                         $requester_name,
                         $requester_position,
