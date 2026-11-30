@@ -120,6 +120,7 @@ if ($dbDriver === 'mysql') {
             $options[PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT] = false;
         }
         $pdo = new PDO($dsn, $u, $pw, $options);
+        $pdo->exec("SET time_zone = '+07:00';");
     } catch (PDOException $e) {
         $dbConnError = "MySQL: " . $e->getMessage();
         error_log("Remote MySQL Connection Failed, falling back to SQLite: " . $e->getMessage());
@@ -156,6 +157,7 @@ if ($dbDriver === 'mysql') {
                 PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
                 PDO::ATTR_EMULATE_PREPARES => true
             ]);
+            $pdo->exec("SET timezone = 'Asia/Bangkok';");
             $connected = true;
             break;
         } catch (PDOException $e) {
@@ -203,6 +205,17 @@ if ($dbDriver === 'sqlite') {
         die("Database Connection Error: " . $e->getMessage());
     }
 }
+
+// ปรับปรุงเวลา created_at ที่เคยถูกบันทึกด้วย UTC ในประวัติเดิมให้เป็นเวลาประเทศไทย (+7 ชั่วโมง)
+try {
+    if ($dbDriver === 'sqlite') {
+        $pdo->exec("UPDATE bookings SET created_at = datetime(created_at, '+7 hours') WHERE created_at LIKE '% 01:%' OR created_at LIKE '% 02:%'");
+    } elseif ($dbDriver === 'pgsql') {
+        $pdo->exec("UPDATE bookings SET created_at = created_at + INTERVAL '7 hours' WHERE created_at::text LIKE '% 01:%' OR created_at::text LIKE '% 02:%'");
+    } elseif ($dbDriver === 'mysql') {
+        $pdo->exec("UPDATE bookings SET created_at = DATE_ADD(created_at, INTERVAL 7 HOUR) WHERE created_at LIKE '% 01:%' OR created_at LIKE '% 02:%'");
+    }
+} catch (Exception $e) {}
 
 // ตรวจสอบและสร้างโครงสร้างฐานข้อมูล (รันเฉพาะเมื่อยังไม่เคยสร้าง เพื่อให้การสลับหน้าและเปลี่ยนโหมดทำงานได้อย่างรวดเร็วทันที)
 $dbInitLock = (!empty($dbDir) ? $dbDir : __DIR__ . '/../data') . '/.db_ready_v20';
