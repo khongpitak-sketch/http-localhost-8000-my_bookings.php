@@ -41,11 +41,20 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         $start_date = trim($_POST['start_date'] ?? '');
     }
 
-    // เวลาออกเดินทาง (ระบบ 24 ชั่วโมง)
+    // เวลาออกเดินทาง (ระบบ 24 ชั่วโมง - หลังเที่ยง 12.00 น. ให้นับเป็น 13.00 น.)
     if (isset($_POST['start_hour']) && isset($_POST['start_minute'])) {
-        $start_time = sprintf('%02d:%02d', (int)$_POST['start_hour'], (int)$_POST['start_minute']);
+        $sH = (int)$_POST['start_hour'];
+        $sM = (int)$_POST['start_minute'];
+        if ($sH == 12 && $sM > 0) {
+            $sH = 13;
+            $sM = 0;
+        }
+        $start_time = sprintf('%02d:%02d', $sH, $sM);
     } else {
         $start_time = trim($_POST['start_time'] ?? '');
+        if ($start_time > '12:00' && $start_time < '13:00') {
+            $start_time = '13:00';
+        }
     }
 
     if (!empty($_POST['end_day']) && !empty($_POST['end_month']) && !empty($_POST['end_year'])) {
@@ -60,11 +69,20 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         $end_date = trim($_POST['end_date'] ?? '');
     }
 
-    // เวลากลับถึง (ระบบ 24 ชั่วโมง)
+    // เวลากลับถึง (ระบบ 24 ชั่วโมง - หลังเที่ยง 12.00 น. ให้นับเป็น 13.00 น.)
     if (isset($_POST['end_hour']) && isset($_POST['end_minute'])) {
-        $end_time = sprintf('%02d:%02d', (int)$_POST['end_hour'], (int)$_POST['end_minute']);
+        $eH = (int)$_POST['end_hour'];
+        $eM = (int)$_POST['end_minute'];
+        if ($eH == 12 && $eM > 0) {
+            $eH = 13;
+            $eM = 0;
+        }
+        $end_time = sprintf('%02d:%02d', $eH, $eM);
     } else {
         $end_time = trim($_POST['end_time'] ?? '');
+        if ($end_time > '12:00' && $end_time < '13:00') {
+            $end_time = '13:00';
+        }
     }
     $passenger_count = (int)($_POST['passenger_count'] ?? 1);
     $passenger_names = normalizeThaiInput(trim($_POST['passenger_names'] ?? ''));
@@ -180,6 +198,12 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                     // บันทึกคำขอพร้อมข้อมูลความปลอดภัย (IP Address, User Agent) และเวลาส่งข้อมูล
                     $todayDate = date('Y-m-d');
                     $nowDateTime = date('Y-m-d H:i:s');
+                    $curH = (int)date('H');
+                    $curM = (int)date('i');
+                    // หลังเที่ยง 12.00 น. (ช่วง 12:01 - 12:59 น.) ให้นับเป็นเวลา 13.00 น.
+                    if ($curH == 12 && $curM > 0) {
+                        $nowDateTime = date('Y-m-d 13:00:00');
+                    }
                     $insertBooking = $pdo->prepare("
                         INSERT INTO bookings (
                             doc_no, created_date, created_at, user_id, requester_name, requester_position, requester_department,
@@ -645,6 +669,11 @@ document.addEventListener('DOMContentLoaded', function() {
         const sm = document.getElementById('start_minute');
         const st = document.getElementById('start_time');
         if (sh && sm && st) {
+            // หลังเที่ยง 12.00 น. ให้นับเป็น 13.00 น.
+            if (sh.value === '12' && parseInt(sm.value, 10) > 0) {
+                sh.value = '13';
+                sm.value = '00';
+            }
             st.value = sh.value + ':' + sm.value;
         }
 
@@ -652,6 +681,11 @@ document.addEventListener('DOMContentLoaded', function() {
         const em = document.getElementById('end_minute');
         const et = document.getElementById('end_time');
         if (eh && em && et) {
+            // หลังเที่ยง 12.00 น. ให้นับเป็น 13.00 น.
+            if (eh.value === '12' && parseInt(em.value, 10) > 0) {
+                eh.value = '13';
+                em.value = '00';
+            }
             et.value = eh.value + ':' + em.value;
         }
     }

@@ -207,13 +207,17 @@ if ($dbDriver === 'sqlite') {
 }
 
 // ปรับปรุงเวลา created_at ที่เคยถูกบันทึกด้วย UTC ในประวัติเดิมให้เป็นเวลาประเทศไทย (+7 ชั่วโมง)
+// และหากเป็นเวลาหลังเที่ยง 12.00 น. (12:01 - 12:59 น.) ให้นับเป็นเวลา 13.00 น.
 try {
     if ($dbDriver === 'sqlite') {
         $pdo->exec("UPDATE bookings SET created_at = datetime(created_at, '+7 hours') WHERE created_at LIKE '% 01:%' OR created_at LIKE '% 02:%'");
+        $pdo->exec("UPDATE bookings SET created_at = strftime('%Y-%m-%d 13:00:00', created_at) WHERE strftime('%H', created_at) = '12' AND strftime('%M', created_at) != '00'");
     } elseif ($dbDriver === 'pgsql') {
         $pdo->exec("UPDATE bookings SET created_at = created_at + INTERVAL '7 hours' WHERE created_at::text LIKE '% 01:%' OR created_at::text LIKE '% 02:%'");
+        $pdo->exec("UPDATE bookings SET created_at = date_trunc('day', created_at) + INTERVAL '13 hours' WHERE EXTRACT(HOUR FROM created_at) = 12 AND EXTRACT(MINUTE FROM created_at) > 0");
     } elseif ($dbDriver === 'mysql') {
         $pdo->exec("UPDATE bookings SET created_at = DATE_ADD(created_at, INTERVAL 7 HOUR) WHERE created_at LIKE '% 01:%' OR created_at LIKE '% 02:%'");
+        $pdo->exec("UPDATE bookings SET created_at = CONCAT(DATE(created_at), ' 13:00:00') WHERE HOUR(created_at) = 12 AND MINUTE(created_at) > 0");
     }
 } catch (Exception $e) {}
 
@@ -699,6 +703,12 @@ if ($vehCount == 0) {
 function thaiDate($datetime, $showTime = true) {
     if (!$datetime || $datetime == '0000-00-00 00:00:00') return '-';
     $time = strtotime($datetime);
+    // หลังเที่ยง 12.00 น. (12:01 - 12:59 น.) ให้นับเป็น 13.00 น.
+    $h = (int)date('H', $time);
+    $m = (int)date('i', $time);
+    if ($h == 12 && $m > 0) {
+        $time = strtotime(date('Y-m-d 13:00:00', $time));
+    }
     $thaiMonths = [
         1 => 'มกราคม', 2 => 'กุมภาพันธ์', 3 => 'มีนาคม', 4 => 'เมษายน',
         5 => 'พฤษภาคม', 6 => 'มิถุนายน', 7 => 'กรกฎาคม', 8 => 'สิงหาคม',
@@ -729,6 +739,12 @@ function thaiDateShort($date) {
 function thaiDateTimeShort($datetime) {
     if (!$datetime || $datetime == '0000-00-00 00:00:00') return '-';
     $time = strtotime($datetime);
+    // หลังเที่ยง 12.00 น. (12:01 - 12:59 น.) ให้นับเป็น 13.00 น.
+    $h = (int)date('H', $time);
+    $m = (int)date('i', $time);
+    if ($h == 12 && $m > 0) {
+        $time = strtotime(date('Y-m-d 13:00:00', $time));
+    }
     $thaiMonthsShort = [
         1 => 'ม.ค.', 2 => 'ก.พ.', 3 => 'มี.ค.', 4 => 'เม.ย.',
         5 => 'พ.ค.', 6 => 'มิ.ย.', 7 => 'ก.ค.', 8 => 'ส.ค.',
