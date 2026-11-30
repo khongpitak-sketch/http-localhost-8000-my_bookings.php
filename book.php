@@ -24,9 +24,9 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     $requester_department = trim($_POST['requester_department'] ?? '');
     $requester_phone = trim($_POST['requester_phone'] ?? ($currentUser['phone'] ?? ''));
     $vehicle_id = (int)($_POST['vehicle_id'] ?? 0);
-    $purpose = trim($_POST['purpose'] ?? '');
-    $route_from = trim($_POST['route_from'] ?? '');
-    $route_to = trim($_POST['route_to'] ?? '');
+    $purpose = normalizeThaiInput(trim($_POST['purpose'] ?? ''));
+    $route_from = normalizeThaiInput(trim($_POST['route_from'] ?? ''));
+    $route_to = normalizeThaiInput(trim($_POST['route_to'] ?? ''));
 
     // แปลงวัน เดือน ปี (พ.ศ.) เป็น YYYY-MM-DD
     if (!empty($_POST['start_day']) && !empty($_POST['start_month']) && !empty($_POST['start_year'])) {
@@ -67,8 +67,8 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         $end_time = trim($_POST['end_time'] ?? '');
     }
     $passenger_count = (int)($_POST['passenger_count'] ?? 1);
-    $passenger_names = trim($_POST['passenger_names'] ?? '');
-    $controller_name = trim($_POST['controller_name'] ?? '');
+    $passenger_names = normalizeThaiInput(trim($_POST['passenger_names'] ?? ''));
+    $controller_name = normalizeThaiInput(trim($_POST['controller_name'] ?? ''));
 
     $start_datetime = "$start_date $start_time:00";
     $end_datetime = "$end_date $end_time:00";
@@ -410,8 +410,13 @@ require_once __DIR__ . '/includes/header.php';
                         </div>
 
                         <div class="col-12">
-                            <label class="form-label fw-semibold">เพื่อใช้ในงาน (วัตถุประสงค์) <span class="text-danger">*</span></label>
-                            <textarea name="purpose" rows="2" class="form-control" placeholder="ระบุภารกิจหรือวัตถุประสงค์การใช้รถยนต์ เช่น นำนักศึกษาเข้าร่วมการแข่งขันทักษะวิชาการ..." required><?= htmlspecialchars($_POST['purpose'] ?? '') ?></textarea>
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <label class="form-label fw-semibold mb-0">เพื่อใช้ในงาน (วัตถุประสงค์) <span class="text-danger">*</span></label>
+                                <button type="button" id="btnSpellCheckManual" class="btn btn-sm btn-outline-primary py-0 px-2" style="font-size: 0.82rem;" title="กดตรวจสอบคำสะกดผิดทุกช่องข้อมูลในแบบฟอร์ม">
+                                    <i class="fas fa-spell-check me-1"></i> ตรวจคำผิดทั้งหมด
+                                </button>
+                            </div>
+                            <textarea name="purpose" id="purpose" rows="2" class="form-control" placeholder="ระบุภารกิจหรือวัตถุประสงค์การใช้รถยนต์ เช่น นำนักศึกษาเข้าร่วมการแข่งขันทักษะวิชาการ..." required><?= htmlspecialchars($_POST['purpose'] ?? '') ?></textarea>
                         </div>
 
                         <div class="col-md-6">
@@ -658,17 +663,114 @@ document.addEventListener('DOMContentLoaded', function() {
 
     syncTimes();
 
-    // ป้องกันการกดยื่นซ้ำ (Anti Double-Submission)
+    // ตรวจสอบคำผิดและป้องกันการกดยื่นซ้ำ (Thai Spellcheck & Anti Double-Submission)
     const form = document.querySelector('form');
     const submitBtn = document.getElementById('btnSubmitBooking');
+    const btnSpellCheckManual = document.getElementById('btnSpellCheckManual');
+    let spellCheckApproved = false;
+
+    // ปุ่มตรวจคำผิดทั้งหมดแบบ Manual
+    if (btnSpellCheckManual && form) {
+        btnSpellCheckManual.addEventListener('click', function(e) {
+            e.preventDefault();
+            if (!window.ThaiSpellCheck || typeof window.ThaiSpellCheck.scanBookingForm !== 'function') {
+                return;
+            }
+            const typos = window.ThaiSpellCheck.scanBookingForm(form);
+            if (typos.length === 0) {
+                if (typeof Swal !== 'undefined') {
+                    Swal.fire({
+                        icon: 'success',
+                        title: '<div class="d-flex align-items-center justify-content-center gap-2"><i class="fas fa-check-circle text-success fs-3"></i><span>ข้อความถูกต้องสมบูรณ์</span></div>',
+                        html: '<p class="text-secondary mb-0">ไม่พบคำสะกดผิดในแบบฟอร์มขอใช้รถยนต์ สามารถส่งคำขอได้ทันทีครับ</p>',
+                        timer: 2300,
+                        showConfirmButton: false,
+                        customClass: { popup: 'rounded-4 shadow-sm' }
+                    });
+                } else {
+                    alert('ไม่พบคำสะกดผิดในแบบฟอร์ม');
+                }
+            } else {
+                window.ThaiSpellCheck.showTypoConfirmDialog(
+                    typos,
+                    function onAutoFix() {
+                        typos.forEach(function(item) {
+                            item.field.value = window.ThaiSpellCheck.autoCorrectAll(item.field.value);
+                            item.field.dispatchEvent(new Event('input'));
+                        });
+                        if (typeof Swal !== 'undefined') {
+                            Swal.fire({
+                                icon: 'success',
+                                title: 'แก้ไขคำผิดเรียบร้อยแล้ว',
+                                text: 'ระบบได้ปรับเปลี่ยนคำสะกดในฟอร์มให้ถูกต้องเรียบร้อยแล้วครับ',
+                                timer: 2000,
+                                showConfirmButton: false
+                            });
+                        }
+                    },
+                    function onProceed() {},
+                    function onCancel() {}
+                );
+            }
+        });
+    }
+
     if (form && submitBtn) {
-        form.addEventListener('submit', function() {
-            if (form.checkValidity()) {
+        form.addEventListener('submit', function(e) {
+            if (!form.checkValidity()) {
+                return;
+            }
+
+            // หากผ่านการยืนยันคำผิดแล้ว ให้ส่งข้อมูลได้ทันที
+            if (spellCheckApproved) {
                 setTimeout(function() {
                     submitBtn.disabled = true;
                     submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i> กำลังตรวจสอบและบันทึกคำขอ...';
                 }, 10);
+                return;
             }
+
+            // ตรวจสอบคำผิดก่อนส่งแบบฟอร์ม
+            if (window.ThaiSpellCheck && typeof window.ThaiSpellCheck.scanBookingForm === 'function') {
+                const typoResults = window.ThaiSpellCheck.scanBookingForm(form);
+                if (typoResults.length > 0) {
+                    e.preventDefault();
+                    e.stopPropagation();
+
+                    window.ThaiSpellCheck.showTypoConfirmDialog(
+                        typoResults,
+                        // 1. ผู้ใช้เลือก: แก้ไขคำผิดอัตโนมัติแล้วส่งต่อ
+                        function onAutoFixAndSubmit() {
+                            typoResults.forEach(function(item) {
+                                item.field.value = window.ThaiSpellCheck.autoCorrectAll(item.field.value);
+                                item.field.dispatchEvent(new Event('input'));
+                            });
+                            spellCheckApproved = true;
+                            submitBtn.disabled = true;
+                            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i> กำลังปรับคำและบันทึกคำขอ...';
+                            form.submit();
+                        },
+                        // 2. ผู้ใช้เลือก: ยืนยันส่งข้อมูลเดิม
+                        function onProceedOriginal() {
+                            spellCheckApproved = true;
+                            submitBtn.disabled = true;
+                            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i> กำลังตรวจสอบและบันทึกคำขอ...';
+                            form.submit();
+                        },
+                        // 3. ผู้ใช้เลือก: กลับไปแก้ไขด้วยตนเอง
+                        function onCancel() {
+                            // Dialog ปิด และโฟกัสช่องแรกที่พบคำผิดแล้ว
+                        }
+                    );
+                    return false;
+                }
+            }
+
+            // หากไม่พบคำผิดใดๆ ให้แสดงสถานะกำลังบันทึกและส่งฟอร์มทันที
+            setTimeout(function() {
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i> กำลังตรวจสอบและบันทึกคำขอ...';
+            }, 10);
         });
     }
 });
