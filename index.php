@@ -20,33 +20,120 @@ $recentBookings = $pdo->query("
     LIMIT 6
 ")->fetchAll();
 
-// ดึงรายการคำขอทั้งหมดสำหรับส่งเข้าปฏิทิน FullCalendar (ไม่รวมคำขอยกเลิกและคำขอเท็จ)
+// ดึงรายการคำขอทั้งหมดสำหรับส่งเข้าปฏิทิน FullCalendar (รวมรายการที่ใช้งานเสร็จสิ้นแล้ว ไม่รวมคำขอยกเลิกและคำขอเท็จ)
 $calendarEvents = [];
 $eventsData = $pdo->query("
-    SELECT b.id, b.doc_no, b.purpose, b.plate_number, b.requester_name, b.start_datetime, b.end_datetime, b.status 
+    SELECT b.id, b.doc_no, b.purpose, b.plate_number, b.requester_name, b.route_to,
+           b.start_datetime, b.end_datetime, b.actual_end_datetime, b.status 
     FROM bookings b 
     WHERE b.status NOT IN ('cancelled', 'rejected', 'rejected_fraud') AND (b.is_flagged_fake IS NULL OR b.is_flagged_fake = 0)
+    ORDER BY b.start_datetime ASC
 ")->fetchAll();
 
+$nowTs = time();
 foreach ($eventsData as $ev) {
+    $startTs = !empty($ev['start_datetime']) ? strtotime($ev['start_datetime']) : 0;
+    $endTs = !empty($ev['end_datetime']) ? strtotime($ev['end_datetime']) : 0;
+    $actualEndTs = !empty($ev['actual_end_datetime']) ? strtotime($ev['actual_end_datetime']) : 0;
+
+    $isReturned = ($ev['status'] === 'completed' || !empty($ev['actual_end_datetime']));
+    $isApprovedFlow = in_array($ev['status'], ['approved', 'pending_office', 'pending_dean', 'pending_driver']);
+    $isPastEnd = ($isApprovedFlow && $endTs > 0 && $endTs <= $nowTs);
+    $isInProgress = ($isApprovedFlow && $startTs > 0 && $nowTs >= $startTs && ($endTs == 0 || $nowTs < $endTs));
+
     $color = '#ffc107'; // pending
-    $prefix = '';
-    if ($ev['status'] == 'completed') {
+    $textColor = '#212529';
+    $prefix = '[รออนุมัติ] ';
+    $statusText = 'อยู่ระหว่างพิจารณา';
+
+    if ($isReturned) {
         $color = '#0d6efd'; // completed (primary blue)
-        $prefix = '[สิ้นสุดภารกิจ] ';
-    } elseif ($ev['status'] == 'approved') {
+        $textColor = '#ffffff';
+        $prefix = '✓ [สิ้นสุดการใช้รถ] ';
+        $statusText = 'สิ้นสุดการใช้รถแล้ว';
+    } elseif ($isPastEnd) {
+        $color = '#0284c7'; // finished scheduled time (sky blue)
+        $textColor = '#ffffff';
+        $prefix = '✓ [ใช้งานเสร็จสิ้น] ';
+        $statusText = 'ใช้งานรถเสร็จสิ้นแล้ว (ครบกำหนดคืนรถ)';
+    } elseif ($isInProgress) {
+        $color = '#198754'; // approved & currently active (green)
+        $textColor = '#ffffff';
+        $prefix = '[กำลังใช้งาน] ';
+        $statusText = 'อนุมัติแล้ว (อยู่ระหว่างใช้งาน)';
+    } elseif ($isApprovedFlow) {
         $color = '#198754'; // approved (green)
+        $textColor = '#ffffff';
         $prefix = '[อนุมัติแล้ว] ';
+        $statusText = 'อนุมัติแล้ว';
     }
+
+    // รูปแบบช่วงเวลา 24 ชม. สำหรับแสดงบนแถบปฏิทิน
+    $startTimeStr = $startTs ? date('H:i', $startTs) : '';
+    $endTimeStr = $endTs ? date('H:i', $endTs) : '';
+    $isSameDay = ($startTs && $endTs && date('Y-m-d', $startTs) === date('Y-m-d', $endTs));
+    $timeRangeLabel = '';
+    if ($isSameDay && $startTimeStr && $endTimeStr) {
+        $timeRangeLabel = "{$startTimeStr}-{$endTimeStr} น. ";
+    } elseif ($startTimeStr) {
+        $timeRangeLabel = "{$startTimeStr} น. ";
+    }
+
+    // แปลงวันที่เป็น ISO-8601 และป้องกันกรณีเวลาสิ้นสุดเป็น 00:00:00 ที่ FullCalendar ไม่นับวันสุดท้าย
+    $calStart = $startTs ? date('Y-m-d\TH:i:s', $startTs) : $ev['start_datetime'];
+    $calEnd = $endTs ? date('Y-m-d\TH:i:s', $endTs) : $ev['end_datetime'];
+    if ($endTs && date('H:i:s', $endTs) === '00:00:00' && !$isSameDay) {
+        $calEnd = date('Y-m-d\T23:59:59', $endTs);
+    }
+
+    // สร้างข้อความ Tooltip แสดงรายละเอียดครบถ้วนเมื่อชี้เมาส์
+    $tooltipLines = [
+        "สถานะ: {$statusText}",
+        "เลขที่: " . ($ev['doc_no'] ?? '-'),
+        "รถยนต์: " . ($ev['plate_number'] ?? '-'),
+        "ภารกิจ: " . ($ev['purpose'] ?? '-'),
+        "ปลายทาง: " . ($ev['route_to'] ?? '-'),
+        "ผู้ขอใช้รถ: " . ($ev['requester_name'] ?? '-'),
+        "ออกเดินทาง: " . thaiDate($ev['start_datetime']),
+        "กำหนดเสร็จสิ้น: " . thaiDate($ev['end_datetime']),
+    ];
+    if (!empty($ev['actual_end_datetime'])) {
+        $tooltipLines[] = "บันทึกคืนรถจริง: " . thaiDate($ev['actual_end_datetime']);
+    }
+
     $calendarEvents[] = [
-        'id' => $ev['id'],
-        'title' => $prefix . $ev['plate_number'] . ' - ' . $ev['purpose'] . ' (' . $ev['requester_name'] . ')',
-        'start' => $ev['start_datetime'],
-        'end' => $ev['end_datetime'],
+        'id' => (string)$ev['id'],
+        'title' => $prefix . $timeRangeLabel . $ev['plate_number'] . ' - ' . $ev['purpose'] . ' (' . $ev['requester_name'] . ')',
+        'start' => $calStart,
+        'end' => $calEnd,
         'backgroundColor' => $color,
         'borderColor' => $color,
-        'url' => 'booking_detail.php?id=' . $ev['id']
+        'textColor' => $textColor,
+        'url' => 'booking_detail.php?id=' . $ev['id'],
+        'extendedProps' => [
+            'tooltip' => implode("\n", $tooltipLines),
+            'isFinished' => ($isReturned || $isPastEnd)
+        ]
     ];
+
+    // กรณีมีการบันทึกวันคืนรถจริง (actual_end_datetime) ที่เป็นคนละวันกับวันกำหนดกลับ ให้แสดงหมุดวันเสร็จสิ้นบนปฏิทินด้วย
+    if ($actualEndTs > 0 && $endTs > 0 && date('Y-m-d', $actualEndTs) !== date('Y-m-d', $endTs)) {
+        $returnTimeStr = date('H:i', $actualEndTs);
+        $calendarEvents[] = [
+            'id' => $ev['id'] . '_return',
+            'title' => "🏁 [คืนรถเสร็จสิ้น {$returnTimeStr} น.] " . $ev['plate_number'] . ' (' . $ev['requester_name'] . ')',
+            'start' => date('Y-m-d\TH:i:s', $actualEndTs),
+            'end' => date('Y-m-d\TH:i:s', $actualEndTs + 1800),
+            'backgroundColor' => '#0b5ed7',
+            'borderColor' => '#0a58ca',
+            'textColor' => '#ffffff',
+            'url' => 'booking_detail.php?id=' . $ev['id'],
+            'extendedProps' => [
+                'tooltip' => "บันทึกคืนรถและสิ้นสุดการใช้รถจริง\n" . implode("\n", $tooltipLines),
+                'isFinished' => true
+            ]
+        ];
+    }
 }
 ?>
 
@@ -152,12 +239,13 @@ foreach ($eventsData as $ev) {
     <!-- ปฏิทินแสดงตารางการใช้รถ -->
     <div class="col-lg-8">
         <div class="card card-custom p-4">
-            <div class="d-flex justify-content-between align-items-center mb-3">
+            <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
                 <h5 class="fw-bold mb-0 text-dark">
                     <i class="fas fa-calendar-alt text-primary me-2"></i>ปฏิทินตารางการใช้รถยนต์
                 </h5>
                 <div class="small d-flex flex-wrap gap-1">
-                    <span class="badge bg-primary"><i class="fas fa-flag-checkered me-1"></i> สิ้นสุดการใช้รถ</span>
+                    <span class="badge bg-primary"><i class="fas fa-flag-checkered me-1"></i> สิ้นสุดการใช้รถแล้ว</span>
+                    <span class="badge text-white" style="background-color: #0284c7;"><i class="fas fa-check-circle me-1"></i> ใช้งานเสร็จสิ้น</span>
                     <span class="badge bg-success">■ อนุมัติแล้ว</span>
                     <span class="badge bg-warning text-dark">■ อยู่ระหว่างพิจารณา</span>
                 </div>
@@ -209,12 +297,38 @@ foreach ($eventsData as $ev) {
     </div>
 </div>
 
+<style>
+#calendar .fc-daygrid-event {
+    border-radius: 5px;
+    padding: 2px 5px;
+    font-size: 0.78rem;
+    font-weight: 500;
+    margin-bottom: 2px;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.08);
+}
+#calendar .fc-daygrid-event.fc-event-finished {
+    opacity: 0.92;
+}
+#calendar .fc-event-title {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+</style>
+
 <script>
 document.addEventListener('DOMContentLoaded', function() {
     var calendarEl = document.getElementById('calendar');
     var calendar = new FullCalendar.Calendar(calendarEl, {
         initialView: 'dayGridMonth',
         locale: 'th',
+        eventDisplay: 'block',
+        displayEventTime: false,
+        nextDayThreshold: '00:00:00',
+        dayMaxEvents: 3,
+        moreLinkText: function(num) {
+            return '+อีก ' + num + ' รายการ';
+        },
         headerToolbar: {
             left: 'prev,next today',
             center: 'title',
@@ -227,6 +341,14 @@ document.addEventListener('DOMContentLoaded', function() {
             list: 'รายการ'
         },
         events: <?= json_encode($calendarEvents, JSON_UNESCAPED_UNICODE) ?>,
+        eventDidMount: function(info) {
+            if (info.event.extendedProps && info.event.extendedProps.tooltip) {
+                info.el.setAttribute('title', info.event.extendedProps.tooltip);
+            }
+            if (info.event.extendedProps && info.event.extendedProps.isFinished) {
+                info.el.classList.add('fc-event-finished');
+            }
+        },
         eventClick: function(info) {
             if (info.event.url) {
                 window.location.href = info.event.url;
