@@ -358,7 +358,7 @@ require_once __DIR__ . '/includes/header.php';
                                 <th title="คลิกเพื่อเรียงลำดับ น้อยไปหามาก / มากไปหาน้อย">ผู้ขอใช้รถ</th>
                                 <th title="คลิกเพื่อเรียงลำดับ น้อยไปหามาก / มากไปหาน้อย">รถยนต์</th>
                                 <th title="คลิกเพื่อเรียงลำดับ น้อยไปหามาก / มากไปหาน้อย">วัตถุประสงค์ / ปลายทาง</th>
-                                <th title="คลิกเพื่อเรียงลำดับ น้อยไปหามาก / มากไปหาน้อย">วันเดินทาง</th>
+                                <th title="คลิกเพื่อเรียงลำดับ น้อยไปหามาก / มากไปหาน้อย">วันและเวลาเดินทาง</th>
                                 <th title="คลิกเพื่อเรียงลำดับ น้อยไปหามาก / มากไปหาน้อย">สถานะปัจจุบัน</th>
                                 <th class="text-center" title="คลิกเพื่อเรียงลำดับ การสิ้นสุดการใช้รถ">สิ้นสุดการใช้รถ</th>
                                 <th class="text-center no-sort" style="min-width: 220px;">ดำเนินการ</th>
@@ -405,9 +405,9 @@ require_once __DIR__ . '/includes/header.php';
                                     <small class="text-danger"><i class="fas fa-map-marker-alt me-1"></i><?= htmlspecialchars($b['route_to']) ?></small>
                                 </td>
                                 <td data-sort-value="<?= !empty($b['start_datetime']) ? strtotime($b['start_datetime']) : 0 ?>">
-                                    <small>
-                                        <div><strong>ไป:</strong> <?= thaiDateShort($b['start_datetime']) ?></div>
-                                        <div><strong>กลับ:</strong> <?= thaiDateShort($b['end_datetime']) ?></div>
+                                    <small class="text-nowrap">
+                                        <div><i class="fas fa-arrow-right text-success me-1"></i><strong>ไป:</strong> <?= thaiDateTimeShort($b['start_datetime']) ?></div>
+                                        <div><i class="fas fa-arrow-left text-danger me-1"></i><strong>กลับ:</strong> <?= thaiDateTimeShort($b['end_datetime']) ?></div>
                                     </small>
                                 </td>
                                 <td data-sort-value="<?= htmlspecialchars($b['status'] ?? '') ?>"><?= getStatusBadge($b['status'], $b) ?></td>

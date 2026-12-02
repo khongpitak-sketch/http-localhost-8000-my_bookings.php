@@ -279,9 +279,12 @@ foreach ($eventsData as $ev) {
                         <p class="mb-1 text-muted small text-truncate" title="<?= htmlspecialchars($b['purpose']) ?>">
                             <i class="fas fa-bullseye me-1"></i><?= htmlspecialchars($b['purpose']) ?>
                         </p>
-                        <div class="d-flex justify-content-between align-items-center small text-muted">
+                        <div class="d-flex flex-column gap-1 small text-muted">
                             <span><i class="fas fa-user me-1"></i><?= htmlspecialchars($b['requester_name']) ?></span>
-                            <span><i class="fas fa-calendar-day me-1"></i><?= thaiDateShort($b['start_datetime']) ?></span>
+                            <div class="d-flex flex-wrap justify-content-between gap-1" style="font-size: 0.78rem;">
+                                <span><i class="fas fa-arrow-right text-success me-1"></i>ไป: <?= thaiDateTimeShort($b['start_datetime']) ?></span>
+                                <span><i class="fas fa-arrow-left text-danger me-1"></i>กลับ: <?= thaiDateTimeShort($b['end_datetime']) ?></span>
+                            </div>
                         </div>
                     </a>
                     <?php endforeach; ?>

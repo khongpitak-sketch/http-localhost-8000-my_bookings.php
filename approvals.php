@@ -166,7 +166,8 @@ require_once __DIR__ . '/includes/header.php';
                         <div class="bg-light p-2 rounded-2 small mb-2">
                             <div><i class="fas fa-user text-secondary me-1"></i><strong>ผู้ขอ:</strong> <?= htmlspecialchars($item['requester_name']) ?></div>
                             <div><i class="fas fa-map-marker-alt text-danger me-1"></i><strong>ปลายทาง:</strong> <?= htmlspecialchars($item['route_to']) ?></div>
-                            <div><i class="fas fa-calendar-alt text-primary me-1"></i><strong>วันที่:</strong> <?= thaiDateShort($item['start_datetime']) ?></div>
+                            <div><i class="fas fa-arrow-right text-success me-1"></i><strong>ไป:</strong> <?= thaiDateTimeShort($item['start_datetime']) ?></div>
+                            <div><i class="fas fa-arrow-left text-danger me-1"></i><strong>กลับ:</strong> <?= thaiDateTimeShort($item['end_datetime']) ?></div>
                         </div>
 
                         <!-- แถบตรวจสอบความปลอดภัย (Security Check) -->
@@ -225,7 +226,8 @@ require_once __DIR__ . '/includes/header.php';
                         <div class="bg-light p-2 rounded-2 small mb-3">
                             <div><i class="fas fa-user text-secondary me-1"></i><strong>ผู้ขอ:</strong> <?= htmlspecialchars($item['requester_name']) ?></div>
                             <div><i class="fas fa-map-marker-alt text-danger me-1"></i><strong>ปลายทาง:</strong> <?= htmlspecialchars($item['route_to']) ?></div>
-                            <div><i class="fas fa-calendar-alt text-primary me-1"></i><strong>วันที่:</strong> <?= thaiDateShort($item['start_datetime']) ?></div>
+                            <div><i class="fas fa-arrow-right text-success me-1"></i><strong>ไป:</strong> <?= thaiDateTimeShort($item['start_datetime']) ?></div>
+                            <div><i class="fas fa-arrow-left text-danger me-1"></i><strong>กลับ:</strong> <?= thaiDateTimeShort($item['end_datetime']) ?></div>
                         </div>
 
                         <div class="mt-auto">
@@ -274,7 +276,7 @@ require_once __DIR__ . '/includes/header.php';
                         </p>
 
                         <div class="bg-light p-2 rounded-2 small mb-3">
-                            <div><i class="fas fa-calendar-check text-success me-1"></i><strong>สิ้นสุดจริง:</strong> <?= !empty($item['actual_end_datetime']) ? thaiDateShort($item['actual_end_datetime']) : thaiDateShort($item['end_datetime']) ?></div>
+                            <div><i class="fas fa-calendar-check text-success me-1"></i><strong>สิ้นสุดจริง:</strong> <?= !empty($item['actual_end_datetime']) ? thaiDateTimeShort($item['actual_end_datetime']) : thaiDateTimeShort($item['end_datetime']) ?></div>
                             <div><i class="fas fa-tachometer-alt text-primary me-1"></i><strong>ระยะทาง:</strong> <?= (!empty($item['end_mileage']) && !empty($item['start_mileage']) && $item['end_mileage'] >= $item['start_mileage']) ? number_format($item['end_mileage'] - $item['start_mileage']) . ' กม.' : (!empty($item['end_mileage']) ? number_format($item['end_mileage']) . ' กม. (เลขไมล์คืน)' : '-') ?></div>
                             <div><i class="fas fa-car-side text-secondary me-1"></i><strong>สภาพรถ:</strong> <span class="badge bg-success-subtle text-success"><?= htmlspecialchars($item['vehicle_condition'] ?? 'ปกติ') ?></span></div>
                             <div><i class="fas fa-user-check text-muted me-1"></i><strong>ผู้ส่งคืน:</strong> <?= htmlspecialchars($item['returned_by'] ?? '-') ?></div>
@@ -336,9 +338,9 @@ require_once __DIR__ . '/includes/header.php';
                                 <small class="text-danger"><i class="fas fa-map-pin me-1"></i><?= htmlspecialchars($b['route_to']) ?></small>
                             </td>
                             <td data-sort-value="<?= !empty($b['start_datetime']) ? strtotime($b['start_datetime']) : 0 ?>">
-                                <small>
-                                    <div><strong>ไป:</strong> <?= thaiDateShort($b['start_datetime']) ?></div>
-                                    <div><strong>กลับ:</strong> <?= thaiDateShort($b['end_datetime']) ?></div>
+                                <small class="text-nowrap">
+                                    <div><i class="fas fa-arrow-right text-success me-1"></i><strong>ไป:</strong> <?= thaiDateTimeShort($b['start_datetime']) ?></div>
+                                    <div><i class="fas fa-arrow-left text-danger me-1"></i><strong>กลับ:</strong> <?= thaiDateTimeShort($b['end_datetime']) ?></div>
                                 </small>
                             </td>
                             <td data-sort-value="<?= htmlspecialchars($b['status'] ?? '') ?>"><?= getStatusBadge($b['status'], $b) ?></td>
