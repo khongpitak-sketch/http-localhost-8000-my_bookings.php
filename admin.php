@@ -51,12 +51,14 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             if ($newStatus === 'completed') {
                 $pdo->prepare("
                     UPDATE bookings SET 
-                        actual_end_datetime = COALESCE(actual_end_datetime, end_datetime, ?),
+                        actual_end_datetime = COALESCE(actual_end_datetime, ?),
                         vehicle_condition = COALESCE(vehicle_condition, 'ปกติเรียบร้อยดี'),
                         return_recorded_by = COALESCE(return_recorded_by, 'ผู้ดูแลระบบ (Admin)'),
                         return_recorded_at = COALESCE(return_recorded_at, ?)
                     WHERE id = ?
                 ")->execute([$now, $now, $bookingId]);
+            } elseif ($newStatus === 'approved') {
+                $pdo->prepare("UPDATE bookings SET actual_end_datetime = NULL WHERE id = ?")->execute([$bookingId]);
             }
         }
 
@@ -65,10 +67,14 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             $pdo->prepare("UPDATE bookings SET is_flagged_fake = 1, fake_reason = 'ผู้ดูแลระบบระบุว่าเป็นข้อมูลเท็จ' WHERE id = ?")->execute([$bookingId]);
             $pdo->prepare("UPDATE approvals SET facility_status = 'rejected', facility_comment = 'ผู้ดูแลระบบระบุว่าเป็นข้อมูลเท็จ' WHERE booking_id = ?")->execute([$bookingId]);
         } elseif ($newStatus === 'pending_facility') {
-            $pdo->prepare("UPDATE bookings SET is_flagged_fake = 0, fake_reason = NULL WHERE id = ?")->execute([$bookingId]);
+            $pdo->prepare("UPDATE bookings SET is_flagged_fake = 0, fake_reason = NULL, actual_end_datetime = NULL WHERE id = ?")->execute([$bookingId]);
         }
 
-        $alertMsg = "ปรับปรุงสถานะคำขอ #$bookingId เป็น '$newStatus' สำเร็จ";
+        if ($newStatus === 'completed') {
+            $alertMsg = "ปรับปรุงสถานะคำขอ #$bookingId เป็น 'สิ้นสุดการใช้รถแล้ว' สำเร็จ (ปลดล็อกช่วงเวลารถให้สามารถกลับมาจองใหม่ได้ตามปกติ)";
+        } else {
+            $alertMsg = "ปรับปรุงสถานะคำขอ #$bookingId เป็น '$newStatus' สำเร็จ";
+        }
         $alertType = 'success';
     }
 

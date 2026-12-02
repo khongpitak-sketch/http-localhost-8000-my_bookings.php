@@ -132,10 +132,11 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             }
 
             // ตรวจสอบคิวรถชนกันหรือไม่ (Overlap Check)
+            // ยกเว้นคำขอที่ถูกปฏิเสธ ยกเลิก ข้อมูลเท็จ หรือสิ้นสุดการใช้รถแล้ว (completed) เพื่อให้สามารถจองรถในช่วงเวลาดังกล่าวได้ตามปกติ
             $checkStmt = $pdo->prepare("
                 SELECT COUNT(*) FROM bookings 
                 WHERE vehicle_id = ? 
-                  AND status NOT IN ('rejected', 'cancelled', 'rejected_fraud')
+                  AND status NOT IN ('rejected', 'cancelled', 'rejected_fraud', 'completed')
                   AND (
                       (start_datetime <= ? AND end_datetime > ?) OR
                       (start_datetime < ? AND end_datetime >= ?) OR

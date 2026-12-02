@@ -128,7 +128,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['action_type']
 
     // ยกเลิกสถานะสิ้นสุดการใช้รถ เพื่อกลับไปเป็นสถานะเห็นชอบแล้ว
     if ($actionType === 'revert_complete') {
-        $pdo->prepare("UPDATE bookings SET status = 'approved' WHERE id = ?")->execute([$bookingId]);
+        $pdo->prepare("UPDATE bookings SET status = 'approved', actual_end_datetime = NULL WHERE id = ?")->execute([$bookingId]);
         header("Location: booking_detail.php?id=$bookingId&msg=reverted_complete");
         exit;
     }
