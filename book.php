@@ -616,9 +616,18 @@ require_once __DIR__ . '/includes/header.php';
                             <textarea name="passenger_names" rows="3" class="form-control" 
                                       placeholder="เช่น 1. นาย ก... 2. นางสาว ข..."><?= htmlspecialchars($_POST['passenger_names'] ?? '') ?></textarea>
                         </div>
-                        <div class="col-12 pt-2 border-top">
+                    </div>
+                </div>
+
+                <!-- ส่วนที่ 5: หัวหน้าสำนักงานคณบดี / ผู้ปฏิบัติหน้าที่แทน -->
+                <div class="bg-light p-3 rounded-3 mb-4">
+                    <h6 class="fw-bold text-primary mb-3">
+                        <i class="fas fa-user-tie me-2"></i>5. หัวหน้าสำนักงานคณบดี / ผู้ปฏิบัติหน้าที่แทนหัวหน้าสำนักงานคณบดีคณะวิทยาการจัดการ
+                    </h6>
+                    <div class="row g-3">
+                        <div class="col-12">
                             <label class="form-label fw-semibold" for="office_signer">
-                                <i class="fas fa-user-tie text-primary me-1"></i>ผู้ลงนามหัวหน้าสำนักงานคณบดี / ผู้ปฏิบัติหน้าที่แทนหัวหน้าสำนักงานคณบดีคณะวิทยาการจัดการ
+                                เลือกผู้ลงนามในเอกสารขออนุญาตใช้รถยนต์ <span class="text-danger">*</span>
                             </label>
                             <?php
                             $officeSignersList = getOfficeSigners();
@@ -627,7 +636,7 @@ require_once __DIR__ . '/includes/header.php';
                                 $selectedOfficeSigner = 'นางสาววิภาดา ทองปิ่น';
                             }
                             ?>
-                            <select name="office_signer" id="office_signer" class="form-select">
+                            <select name="office_signer" id="office_signer" class="form-select" required>
                                 <?php foreach ($officeSignersList as $sName => $sTitle): ?>
                                     <option value="<?= htmlspecialchars($sName) ?>" <?= ($selectedOfficeSigner === $sName) ? 'selected' : '' ?>>
                                         <?= htmlspecialchars($sName) ?> (<?= htmlspecialchars($sTitle) ?>)
@@ -641,10 +650,10 @@ require_once __DIR__ . '/includes/header.php';
                     </div>
                 </div>
 
-                <!-- ส่วนที่ 5: การรับรองข้อมูลและส่งคำขอใช้งานจริง -->
+                <!-- ส่วนที่ 6: การรับรองข้อมูลและส่งคำขอใช้งานจริง -->
                 <div class="card border-0 bg-white shadow-sm p-4 mb-4 rounded-3 border-start border-4 border-success">
                     <h6 class="fw-bold text-dark mb-3">
-                        <i class="fas fa-file-circle-check text-success me-2"></i>5. การรับรองข้อมูลและการส่งคำขอใช้งานจริง
+                        <i class="fas fa-file-circle-check text-success me-2"></i>6. การรับรองข้อมูลและการส่งคำขอใช้งานจริง
                     </h6>
 
                     <!-- Honeypot Trap (บอทแอบกรอกแต่มนุษย์ไม่เห็น) -->
