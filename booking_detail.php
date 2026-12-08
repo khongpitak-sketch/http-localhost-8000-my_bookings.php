@@ -586,7 +586,7 @@ require_once __DIR__ . '/includes/header.php';
 
                         <div class="mb-3">
                             <label class="form-label fw-bold small text-dark">
-                                <i class="fas fa-user-tie text-primary me-1"></i> หัวหน้าสำนักงาน / ผู้ปฏิบัติหน้าที่แทน
+                                <i class="fas fa-user-tie text-primary me-1"></i> หัวหน้าสำนักงาน / ปฏิบัติหน้าที่แทน
                             </label>
                             <select name="office_signer" class="form-select form-select-sm">
                                 <?php foreach ($officeSignersList as $sName => $sTitle): ?>
@@ -682,7 +682,7 @@ require_once __DIR__ . '/includes/header.php';
                                 <strong>พนักงานขับรถ:</strong> <?= htmlspecialchars($approval['office_driver_assigned'] ?? 'นายธเนศ อินเอิบ') ?>
                             </div>
                             <div class="mb-1">
-                                <strong>หัวหน้าสำนักงาน / ผู้ปฏิบัติหน้าที่แทน:</strong> <?= htmlspecialchars($officeSignerInfo['name']) ?>
+                                <strong>หัวหน้าสำนักงาน / ปฏิบัติหน้าที่แทน:</strong> <?= htmlspecialchars($officeSignerInfo['name']) ?>
                             </div>
                             <div>
                                 <strong>การสนับสนุน:</strong> 
@@ -696,7 +696,7 @@ require_once __DIR__ . '/includes/header.php';
                         <form method="POST" class="bg-light p-2 rounded border mb-3 text-start small">
                             <input type="hidden" name="action_type" value="update_office_signer">
                             <label class="form-label fw-bold mb-1 text-dark">
-                                <i class="fas fa-user-tie text-primary me-1"></i> เปลี่ยนหัวหน้าสำนักงาน / ผู้ปฏิบัติหน้าที่แทน
+                                <i class="fas fa-user-tie text-primary me-1"></i> เปลี่ยนหัวหน้าสำนักงาน / ปฏิบัติหน้าที่แทน
                             </label>
                             <div class="input-group input-group-sm">
                                 <select name="office_signer" class="form-select">
