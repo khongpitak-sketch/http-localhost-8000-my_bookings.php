@@ -937,3 +937,37 @@ function normalizeThaiInput($str) {
     return strtr($str, $dict);
 }
 
+/**
+ * รายชื่อหัวหน้าสำนักงานคณบดี / ผู้ปฏิบัติหน้าที่แทนหัวหน้าสำนักงานคณบดีคณะวิทยาการจัดการ
+ */
+if (!function_exists('getOfficeSigners')) {
+    function getOfficeSigners() {
+        return [
+            'นางสาววิภาดา ทองปิ่น' => 'รักษาการในตำแหน่งหัวหน้าสำนักงานคณบดี',
+            'ผู้ช่วยศาสตราจารย์ ดร.เกศแก้ว ประดิษฐ์' => 'ผู้ปฏิบัติหน้าที่แทนหัวหน้าสำนักงานคณบดีคณะวิทยาการจัดการ',
+            'อาจารย์ ดร.ผการัตน์ ทองจันทร์' => 'ผู้ปฏิบัติหน้าที่แทนหัวหน้าสำนักงานคณบดีคณะวิทยาการจัดการ',
+            'อาจารย์ ดร.ชนาธิป หวังวรวงศ์' => 'ผู้ปฏิบัติหน้าที่แทนหัวหน้าสำนักงานคณบดีคณะวิทยาการจัดการ',
+        ];
+    }
+}
+
+/**
+ * ดึงข้อมูลชื่อและตำแหน่งของผู้ลงนามหัวหน้าสำนักงานคณบดี
+ */
+if (!function_exists('getOfficeSignerInfo')) {
+    function getOfficeSignerInfo($signerName = '') {
+        $signers = getOfficeSigners();
+        $defaultName = 'นางสาววิภาดา ทองปิ่น';
+        $name = trim((string)$signerName);
+        if ($name === '' || !array_key_exists($name, $signers)) {
+            $name = $defaultName;
+        }
+        return [
+            'name' => $name,
+            'title' => $signers[$name],
+            'is_acting' => ($name !== $defaultName),
+        ];
+    }
+}
+
+

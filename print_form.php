@@ -469,10 +469,15 @@ $emblemBase64 = file_exists($emblemPath) ? 'data:image/png;base64,' . base64_enc
                 <span class="nowrap"><span class="checkbox-symbol"><?= (!empty($app['office_other'])) ? '(&nbsp;✓&nbsp;)' : '(&nbsp;&nbsp;&nbsp;)' ?></span> อื่นๆ&nbsp;</span>
                 <span class="dots-fill" style="min-width: 160px;"><?= htmlspecialchars($app['office_other'] ?? '') ?></span>
             </div>
+            <?php
+            $officeSignerInfo = getOfficeSignerInfo($app['office_signer'] ?? '');
+            $officeNameStyle = (mb_strlen($officeSignerInfo['name']) > 30) ? 'font-size: 11.8pt;' : '';
+            $officeTitleStyle = $officeSignerInfo['is_acting'] ? 'font-size: 11.2pt; line-height: 1.15;' : '';
+            ?>
             <div style="margin-top: 5px; text-align: center; line-height: 1.2;">
                 ลงชื่อ <span class="dots-inline" style="min-width: 130px;">&nbsp;</span><br>
-                (<?= (!empty($app['office_status'])) ? htmlspecialchars($app['office_signer'] ?? 'นางสาววิภาดา ทองปิ่น') : 'นางสาววิภาดา ทองปิ่น' ?>)<br>
-                รักษาการในตำแหน่งหัวหน้าสำนักงานคณบดี<br>
+                <span style="<?= $officeNameStyle ?>">(<?= htmlspecialchars($officeSignerInfo['name']) ?>)</span><br>
+                <span style="<?= $officeTitleStyle ?>"><?= htmlspecialchars($officeSignerInfo['title']) ?></span><br>
                 <span style="display: inline-block; margin-top: 1px;">
                     <span class="dots-inline" style="min-width: 25px;"><?= (!empty($app['office_signed_at'])) ? date('j', strtotime($app['office_signed_at'])) : '' ?></span> /
                     <span class="dots-inline" style="min-width: 45px;"><?= (!empty($app['office_signed_at'])) ? parseDateParts($app['office_signed_at'])['m'] : '' ?></span> /

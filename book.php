@@ -87,6 +87,11 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     $passenger_count = (int)($_POST['passenger_count'] ?? 1);
     $passenger_names = normalizeThaiInput(trim($_POST['passenger_names'] ?? ''));
     $controller_name = normalizeThaiInput(trim($_POST['controller_name'] ?? ''));
+    $officeSigners = getOfficeSigners();
+    $office_signer = trim($_POST['office_signer'] ?? '');
+    if (!array_key_exists($office_signer, $officeSigners)) {
+        $office_signer = 'นางสาววิภาดา ทองปิ่น';
+    }
 
     $start_datetime = "$start_date $start_time:00";
     $end_datetime = "$end_date $end_time:00";
@@ -242,8 +247,8 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                     ]);
                     $newBookingId = $pdo->lastInsertId();
 
-                    // สร้างแถวในตาราง approvals
-                    $pdo->prepare("INSERT INTO approvals (booking_id) VALUES (?)")->execute([$newBookingId]);
+                    // สร้างแถวในตาราง approvals พร้อมระบุผู้ลงนามหัวหน้าสำนักงานคณบดี / ผู้ปฏิบัติหน้าที่แทน
+                    $pdo->prepare("INSERT INTO approvals (booking_id, office_signer) VALUES (?, ?)")->execute([$newBookingId, $office_signer]);
 
                     $pdo->commit();
 
@@ -610,6 +615,28 @@ require_once __DIR__ . '/includes/header.php';
                             <label class="form-label fw-semibold">รายชื่อผู้ร่วมเดินทาง (ระบุรายชื่อหรือกลุ่ม)</label>
                             <textarea name="passenger_names" rows="3" class="form-control" 
                                       placeholder="เช่น 1. นาย ก... 2. นางสาว ข..."><?= htmlspecialchars($_POST['passenger_names'] ?? '') ?></textarea>
+                        </div>
+                        <div class="col-12 pt-2 border-top">
+                            <label class="form-label fw-semibold" for="office_signer">
+                                <i class="fas fa-user-tie text-primary me-1"></i>ผู้ลงนามหัวหน้าสำนักงานคณบดี / ผู้ปฏิบัติหน้าที่แทนหัวหน้าสำนักงานคณบดีคณะวิทยาการจัดการ
+                            </label>
+                            <?php
+                            $officeSignersList = getOfficeSigners();
+                            $selectedOfficeSigner = $_POST['office_signer'] ?? 'นางสาววิภาดา ทองปิ่น';
+                            if (!array_key_exists($selectedOfficeSigner, $officeSignersList)) {
+                                $selectedOfficeSigner = 'นางสาววิภาดา ทองปิ่น';
+                            }
+                            ?>
+                            <select name="office_signer" id="office_signer" class="form-select">
+                                <?php foreach ($officeSignersList as $sName => $sTitle): ?>
+                                    <option value="<?= htmlspecialchars($sName) ?>" <?= ($selectedOfficeSigner === $sName) ? 'selected' : '' ?>>
+                                        <?= htmlspecialchars($sName) ?> (<?= htmlspecialchars($sTitle) ?>)
+                                    </option>
+                                <?php endforeach; ?>
+                            </select>
+                            <small class="text-muted">
+                                * ค่าเริ่มต้นคือ นางสาววิภาดา ทองปิ่น (รักษาการในตำแหน่งหัวหน้าสำนักงานคณบดี) หากมีผู้ปฏิบัติหน้าที่แทน กรุณาเลือกรายชื่อจากรายการ
+                            </small>
                         </div>
                     </div>
                 </div>

@@ -27,6 +27,8 @@ if (!$booking) {
 $appStmt = $pdo->prepare("SELECT * FROM approvals WHERE booking_id = ?");
 $appStmt->execute([$bookingId]);
 $approval = $appStmt->fetch() ?: [];
+$officeSignersList = getOfficeSigners();
+$officeSignerInfo = getOfficeSignerInfo($approval['office_signer'] ?? '');
 
 // ประมวลผลการอนุมัติผ่านหน้านี้ (เฉพาะ Admin ผู้มีสิทธิ์)
 $actionMessage = '';
@@ -41,6 +43,10 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['action_type']
         $facility_other = trim($_POST['facility_other'] ?? '');
         $facility_comment = trim($_POST['facility_comment'] ?? '');
         $office_driver_assigned = trim($_POST['office_driver_assigned'] ?? 'นายธเนศ อินเอิบ');
+        $office_signer = trim($_POST['office_signer'] ?? ($approval['office_signer'] ?? 'นางสาววิภาดา ทองปิ่น'));
+        if (!array_key_exists($office_signer, $officeSignersList)) {
+            $office_signer = 'นางสาววิภาดา ทองปิ่น';
+        }
         $facility_signer = $currentUser['fullname'] ?? 'นายเอกสิทธิ์ คงพิทักษ์';
 
         $newBookingStatus = ($facility_status === 'approved') ? 'approved' : 'rejected';
@@ -50,12 +56,23 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['action_type']
             UPDATE approvals SET 
                 facility_status = ?, facility_fuel = ?, facility_allowance = ?, 
                 facility_other = ?, facility_signer = ?, facility_comment = ?, 
-                office_driver_assigned = ?,
+                office_driver_assigned = ?, office_signer = ?,
                 facility_signed_at = ? 
             WHERE booking_id = ?
-        ")->execute([$facility_status, $facility_fuel, $facility_allowance, $facility_other, $facility_signer, $facility_comment, $office_driver_assigned, $now, $bookingId]);
+        ")->execute([$facility_status, $facility_fuel, $facility_allowance, $facility_other, $facility_signer, $facility_comment, $office_driver_assigned, $office_signer, $now, $bookingId]);
 
         $pdo->prepare("UPDATE bookings SET status = ? WHERE id = ?")->execute([$newBookingStatus, $bookingId]);
+        header("Location: booking_detail.php?id=$bookingId&msg=saved");
+        exit;
+    }
+
+    // เปลี่ยนผู้ลงนามหัวหน้าสำนักงานคณบดี / ผู้ปฏิบัติหน้าที่แทน
+    if ($actionType === 'update_office_signer') {
+        $office_signer = trim($_POST['office_signer'] ?? 'นางสาววิภาดา ทองปิ่น');
+        if (!array_key_exists($office_signer, $officeSignersList)) {
+            $office_signer = 'นางสาววิภาดา ทองปิ่น';
+        }
+        $pdo->prepare("UPDATE approvals SET office_signer = ? WHERE booking_id = ?")->execute([$office_signer, $bookingId]);
         header("Location: booking_detail.php?id=$bookingId&msg=saved");
         exit;
     }
@@ -344,8 +361,8 @@ require_once __DIR__ . '/includes/header.php';
                     <div class="col-md-4">
                         <div class="p-2 border rounded bg-white h-100">
                             <strong>1. หัวหน้าสำนักงาน</strong><br>
-                            <span class="text-muted">นางสาววิภาดา ทองปิ่น</span><br>
-                            <small class="text-secondary">(ให้ความเห็นในเอกสาร)</small>
+                            <span class="text-muted"><?= htmlspecialchars($officeSignerInfo['name']) ?></span><br>
+                            <small class="text-secondary">(<?= htmlspecialchars($officeSignerInfo['title']) ?>)</small>
                         </div>
                     </div>
                     <div class="col-md-4">
@@ -568,6 +585,20 @@ require_once __DIR__ . '/includes/header.php';
                         </div>
 
                         <div class="mb-3">
+                            <label class="form-label fw-bold small text-dark">
+                                <i class="fas fa-user-tie text-primary me-1"></i> หัวหน้าสำนักงาน / ผู้ปฏิบัติหน้าที่แทน
+                            </label>
+                            <select name="office_signer" class="form-select form-select-sm">
+                                <?php foreach ($officeSignersList as $sName => $sTitle): ?>
+                                    <option value="<?= htmlspecialchars($sName) ?>" <?= ($officeSignerInfo['name'] === $sName) ? 'selected' : '' ?>>
+                                        <?= htmlspecialchars($sName) ?>
+                                    </option>
+                                <?php endforeach; ?>
+                            </select>
+                            <small class="text-muted"><?= htmlspecialchars($officeSignerInfo['title']) ?></small>
+                        </div>
+
+                        <div class="mb-3">
                             <label class="form-label fw-bold small text-dark">ความเห็น / ข้อเสนอแนะเพิ่มเติม</label>
                             <textarea name="facility_comment" class="form-control form-control-sm" rows="2" placeholder="ความเห็นเพิ่มเติม (ถ้ามี)"></textarea>
                         </div>
@@ -650,6 +681,9 @@ require_once __DIR__ . '/includes/header.php';
                             <div class="mb-1">
                                 <strong>พนักงานขับรถ:</strong> <?= htmlspecialchars($approval['office_driver_assigned'] ?? 'นายธเนศ อินเอิบ') ?>
                             </div>
+                            <div class="mb-1">
+                                <strong>หัวหน้าสำนักงาน / ผู้ปฏิบัติหน้าที่แทน:</strong> <?= htmlspecialchars($officeSignerInfo['name']) ?>
+                            </div>
                             <div>
                                 <strong>การสนับสนุน:</strong> 
                                 <?= (!empty($approval['facility_fuel']) ? 'ค่าน้ำมัน' : '') ?>
@@ -657,6 +691,24 @@ require_once __DIR__ . '/includes/header.php';
                                 <?= (!empty($approval['facility_other']) ? ' (' . htmlspecialchars($approval['facility_other']) . ')' : '') ?>
                             </div>
                         </div>
+
+                        <!-- เปลี่ยนผู้ปฏิบัติหน้าที่แทนหัวหน้าสำนักงานคณบดีก่อนพิมพ์ -->
+                        <form method="POST" class="bg-light p-2 rounded border mb-3 text-start small">
+                            <input type="hidden" name="action_type" value="update_office_signer">
+                            <label class="form-label fw-bold mb-1 text-dark">
+                                <i class="fas fa-user-tie text-primary me-1"></i> เปลี่ยนหัวหน้าสำนักงาน / ผู้ปฏิบัติหน้าที่แทน
+                            </label>
+                            <div class="input-group input-group-sm">
+                                <select name="office_signer" class="form-select">
+                                    <?php foreach ($officeSignersList as $sName => $sTitle): ?>
+                                        <option value="<?= htmlspecialchars($sName) ?>" <?= ($officeSignerInfo['name'] === $sName) ? 'selected' : '' ?>>
+                                            <?= htmlspecialchars($sName) ?>
+                                        </option>
+                                    <?php endforeach; ?>
+                                </select>
+                                <button type="submit" class="btn btn-outline-primary fw-semibold">บันทึก</button>
+                            </div>
+                        </form>
 
                         <!-- กล่องบันทึกสิ้นสุดการใช้รถ -->
                         <div class="p-2 mb-3 bg-primary-subtle rounded border border-primary text-center">
