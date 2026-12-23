@@ -93,7 +93,7 @@ $emblemBase64 = file_exists($emblemPath) ? 'data:image/png;base64,' . base64_enc
     <style>
         @page {
             size: A4 portrait;
-            margin: 7mm 10mm 7mm 10mm;
+            margin: 0;
         }
         * {
             box-sizing: border-box;
@@ -276,27 +276,29 @@ $emblemBase64 = file_exists($emblemPath) ? 'data:image/png;base64,' . base64_enc
         @media print {
             @page {
                 size: A4 portrait;
-                margin: 7mm 10mm 7mm 10mm;
+                margin: 0;
             }
             html, body {
-                width: 100% !important;
-                height: auto !important;
+                width: 210mm !important;
+                height: 296mm !important;
                 margin: 0 !important;
                 padding: 0 !important;
                 background: #fff !important;
+                overflow: hidden !important;
             }
             .page-container {
                 box-shadow: none !important;
                 border: none !important;
-                padding: 0 !important;
-                width: 100% !important;
-                max-width: 100% !important;
-                min-height: 278mm !important;
-                height: 278mm !important;
-                margin: 0 !important;
+                width: 210mm !important;
+                max-width: 210mm !important;
+                min-height: 296mm !important;
+                height: 296mm !important;
+                padding: 7mm 10mm 7mm 10mm !important;
+                margin: 0 auto !important;
                 display: flex !important;
                 flex-direction: column !important;
                 justify-content: space-between !important;
+                overflow: hidden !important;
                 page-break-inside: avoid !important;
                 page-break-after: avoid !important;
                 page-break-before: avoid !important;
