@@ -442,12 +442,7 @@ require_once __DIR__ . '/includes/header.php';
                         </div>
 
                         <div class="col-12">
-                            <div class="d-flex justify-content-between align-items-center mb-1">
-                                <label class="form-label fw-semibold mb-0">เพื่อใช้ในงาน (วัตถุประสงค์) <span class="text-danger">*</span></label>
-                                <button type="button" id="btnSpellCheckManual" class="btn btn-sm btn-outline-primary py-0 px-2" style="font-size: 0.82rem;" title="กดตรวจสอบคำสะกดผิดทุกช่องข้อมูลในแบบฟอร์ม">
-                                    <i class="fas fa-spell-check me-1"></i> ตรวจคำผิดทั้งหมด
-                                </button>
-                            </div>
+                            <label class="form-label fw-semibold">เพื่อใช้ในงาน (วัตถุประสงค์) <span class="text-danger">*</span></label>
                             <textarea name="purpose" id="purpose" rows="2" class="form-control" placeholder="ระบุภารกิจหรือวัตถุประสงค์การใช้รถยนต์ เช่น นำนักศึกษาเข้าร่วมการแข่งขันทักษะวิชาการ..." required><?= htmlspecialchars($_POST['purpose'] ?? '') ?></textarea>
                         </div>
 
@@ -739,54 +734,7 @@ document.addEventListener('DOMContentLoaded', function() {
     // ตรวจสอบคำผิดและป้องกันการกดยื่นซ้ำ (Thai Spellcheck & Anti Double-Submission)
     const form = document.querySelector('form');
     const submitBtn = document.getElementById('btnSubmitBooking');
-    const btnSpellCheckManual = document.getElementById('btnSpellCheckManual');
     let spellCheckApproved = false;
-
-    // ปุ่มตรวจคำผิดทั้งหมดแบบ Manual
-    if (btnSpellCheckManual && form) {
-        btnSpellCheckManual.addEventListener('click', function(e) {
-            e.preventDefault();
-            if (!window.ThaiSpellCheck || typeof window.ThaiSpellCheck.scanBookingForm !== 'function') {
-                return;
-            }
-            const typos = window.ThaiSpellCheck.scanBookingForm(form);
-            if (typos.length === 0) {
-                if (typeof Swal !== 'undefined') {
-                    Swal.fire({
-                        icon: 'success',
-                        title: '<div class="d-flex align-items-center justify-content-center gap-2"><i class="fas fa-check-circle text-success fs-3"></i><span>ข้อความถูกต้องสมบูรณ์</span></div>',
-                        html: '<p class="text-secondary mb-0">ไม่พบคำสะกดผิดในแบบฟอร์มขอใช้รถยนต์ สามารถส่งคำขอได้ทันทีครับ</p>',
-                        timer: 2300,
-                        showConfirmButton: false,
-                        customClass: { popup: 'rounded-4 shadow-sm' }
-                    });
-                } else {
-                    alert('ไม่พบคำสะกดผิดในแบบฟอร์ม');
-                }
-            } else {
-                window.ThaiSpellCheck.showTypoConfirmDialog(
-                    typos,
-                    function onAutoFix() {
-                        typos.forEach(function(item) {
-                            item.field.value = window.ThaiSpellCheck.autoCorrectAll(item.field.value);
-                            item.field.dispatchEvent(new Event('input'));
-                        });
-                        if (typeof Swal !== 'undefined') {
-                            Swal.fire({
-                                icon: 'success',
-                                title: 'แก้ไขคำผิดเรียบร้อยแล้ว',
-                                text: 'ระบบได้ปรับเปลี่ยนคำสะกดในฟอร์มให้ถูกต้องเรียบร้อยแล้วครับ',
-                                timer: 2000,
-                                showConfirmButton: false
-                            });
-                        }
-                    },
-                    function onProceed() {},
-                    function onCancel() {}
-                );
-            }
-        });
-    }
 
     if (form && submitBtn) {
         form.addEventListener('submit', function(e) {
