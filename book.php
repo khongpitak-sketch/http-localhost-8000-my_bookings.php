@@ -24,9 +24,9 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     $requester_department = trim($_POST['requester_department'] ?? '');
     $requester_phone = trim($_POST['requester_phone'] ?? ($currentUser['phone'] ?? ''));
     $vehicle_id = (int)($_POST['vehicle_id'] ?? 0);
-    $purpose = normalizeThaiInput(trim($_POST['purpose'] ?? ''));
-    $route_from = normalizeThaiInput(trim($_POST['route_from'] ?? ''));
-    $route_to = normalizeThaiInput(trim($_POST['route_to'] ?? ''));
+    $purpose = trim($_POST['purpose'] ?? '');
+    $route_from = trim($_POST['route_from'] ?? '');
+    $route_to = trim($_POST['route_to'] ?? '');
 
     // แปลงวัน เดือน ปี (พ.ศ.) เป็น YYYY-MM-DD
     if (!empty($_POST['start_day']) && !empty($_POST['start_month']) && !empty($_POST['start_year'])) {
@@ -85,8 +85,8 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         }
     }
     $passenger_count = (int)($_POST['passenger_count'] ?? 1);
-    $passenger_names = normalizeThaiInput(trim($_POST['passenger_names'] ?? ''));
-    $controller_name = normalizeThaiInput(trim($_POST['controller_name'] ?? ''));
+    $passenger_names = trim($_POST['passenger_names'] ?? '');
+    $controller_name = trim($_POST['controller_name'] ?? '');
     $officeSigners = getOfficeSigners();
     $office_signer = trim($_POST['office_signer'] ?? '');
     if (!array_key_exists($office_signer, $officeSigners)) {
@@ -731,67 +731,18 @@ document.addEventListener('DOMContentLoaded', function() {
 
     syncTimes();
 
-    // ตรวจสอบคำผิดและป้องกันการกดยื่นซ้ำ (Thai Spellcheck & Anti Double-Submission)
+    // ป้องกันการกดยื่นซ้ำ (Anti Double-Submission)
     const form = document.querySelector('form');
     const submitBtn = document.getElementById('btnSubmitBooking');
-    let spellCheckApproved = false;
 
     if (form && submitBtn) {
-        form.addEventListener('submit', function(e) {
-            if (!form.checkValidity()) {
-                return;
-            }
-
-            // หากผ่านการยืนยันคำผิดแล้ว ให้ส่งข้อมูลได้ทันที
-            if (spellCheckApproved) {
+        form.addEventListener('submit', function() {
+            if (form.checkValidity()) {
                 setTimeout(function() {
                     submitBtn.disabled = true;
                     submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i> กำลังตรวจสอบและบันทึกคำขอ...';
                 }, 10);
-                return;
             }
-
-            // ตรวจสอบคำผิดก่อนส่งแบบฟอร์ม
-            if (window.ThaiSpellCheck && typeof window.ThaiSpellCheck.scanBookingForm === 'function') {
-                const typoResults = window.ThaiSpellCheck.scanBookingForm(form);
-                if (typoResults.length > 0) {
-                    e.preventDefault();
-                    e.stopPropagation();
-
-                    window.ThaiSpellCheck.showTypoConfirmDialog(
-                        typoResults,
-                        // 1. ผู้ใช้เลือก: แก้ไขคำผิดอัตโนมัติแล้วส่งต่อ
-                        function onAutoFixAndSubmit() {
-                            typoResults.forEach(function(item) {
-                                item.field.value = window.ThaiSpellCheck.autoCorrectAll(item.field.value);
-                                item.field.dispatchEvent(new Event('input'));
-                            });
-                            spellCheckApproved = true;
-                            submitBtn.disabled = true;
-                            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i> กำลังปรับคำและบันทึกคำขอ...';
-                            form.submit();
-                        },
-                        // 2. ผู้ใช้เลือก: ยืนยันส่งข้อมูลเดิม
-                        function onProceedOriginal() {
-                            spellCheckApproved = true;
-                            submitBtn.disabled = true;
-                            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i> กำลังตรวจสอบและบันทึกคำขอ...';
-                            form.submit();
-                        },
-                        // 3. ผู้ใช้เลือก: กลับไปแก้ไขด้วยตนเอง
-                        function onCancel() {
-                            // Dialog ปิด และโฟกัสช่องแรกที่พบคำผิดแล้ว
-                        }
-                    );
-                    return false;
-                }
-            }
-
-            // หากไม่พบคำผิดใดๆ ให้แสดงสถานะกำลังบันทึกและส่งฟอร์มทันที
-            setTimeout(function() {
-                submitBtn.disabled = true;
-                submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i> กำลังตรวจสอบและบันทึกคำขอ...';
-            }, 10);
         });
     }
 });

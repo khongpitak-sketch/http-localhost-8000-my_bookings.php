@@ -93,15 +93,15 @@ $emblemBase64 = file_exists($emblemPath) ? 'data:image/png;base64,' . base64_enc
     <style>
         @page {
             size: A4 portrait;
-            margin: 4mm 7mm 3mm 7mm;
+            margin: 7mm 10mm 7mm 10mm;
         }
         * {
             box-sizing: border-box;
         }
         body {
             font-family: 'TH Sarabun New', 'TH Sarabun PSK', 'Sarabun', sans-serif;
-            font-size: 14.5pt;
-            line-height: 1.3;
+            font-size: 13.8pt;
+            line-height: 1.2;
             color: #000;
             background-color: #f0f2f5;
             margin: 0;
@@ -112,35 +112,56 @@ $emblemBase64 = file_exists($emblemPath) ? 'data:image/png;base64,' . base64_enc
         .page-container {
             width: 210mm;
             min-height: 297mm;
-            padding: 6mm 12mm 4mm 12mm;
+            padding: 7mm 10mm 7mm 10mm;
             margin: 0 auto;
             background: white;
             box-shadow: 0 0 10px rgba(0,0,0,0.15);
             position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
         }
         .text-center { text-align: center; }
         .text-end { text-align: right; }
         .fw-bold { font-weight: bold; }
         
-        /* สไตล์เส้นประสำหรับข้อความที่กรอก (ไม่ตัดทอนข้อความ) */
+        /* สไตล์เส้นประสำหรับข้อความที่กรอก (แนวเดียวกับตัวอักษรและไม่ตัดสระ/วรรณยุกต์ไทย) */
         .dots-fill {
             flex: 1;
+            min-width: 0;
             border-bottom: 1px dotted #000;
             text-align: center;
-            padding: 0 4px;
+            padding: 0 4px 1px 4px;
             font-weight: 500;
             white-space: nowrap;
-            height: 1.22em;
-            line-height: 1.22em;
+            overflow: visible;
+            line-height: 1.2;
+        }
+        .dots-fill-wrap {
+            flex: 1;
+            min-width: 0;
+            border-bottom: 1px dotted #000;
+            text-align: center;
+            padding: 0 5px 1px 5px;
+            font-weight: 500;
+            line-height: 1.26;
         }
         .dots-inline {
             display: inline-block;
+            vertical-align: baseline;
             border-bottom: 1px dotted #000;
             text-align: center;
-            padding: 0 4px;
+            padding: 0 4px 0 4px;
             font-weight: 500;
-            height: 1.22em;
-            line-height: 1.22em;
+            line-height: 1.15;
+        }
+        .sig-line {
+            display: inline-block;
+            vertical-align: baseline;
+            border-bottom: 1px dotted #000;
+            min-width: 145px;
+            height: 0.9em;
+            margin-left: 3px;
         }
         .nowrap {
             white-space: nowrap;
@@ -150,49 +171,68 @@ $emblemBase64 = file_exists($emblemPath) ? 'data:image/png;base64,' . base64_enc
         .form-line {
             display: flex;
             align-items: baseline;
-            line-height: 1.32;
-            margin-bottom: 1px;
-            font-size: 14.5pt;
+            line-height: 1.22;
+            margin-bottom: 1.5px;
+            font-size: 13.8pt;
             width: 100%;
         }
         .form-line.indent {
-            padding-left: 2cm; /* ย่อหน้ามาตรฐานหนังสือราชการไทย */
+            padding-left: 1.5cm; /* ย่อหน้ามาตรฐานหนังสือราชการไทย */
+        }
+        .form-line.wrap-line {
+            flex-wrap: wrap;
+            row-gap: 1.5px;
         }
 
         .divider {
-            border-top: 1px solid #000;
-            margin: 2.5px 0;
+            border-top: 1.2px solid #000;
+            margin: 4px 0;
+        }
+        .section-block {
+            padding: 0;
         }
         .two-cols {
             display: flex;
             width: 100%;
+            align-items: stretch;
         }
         .col-half {
             width: 50%;
-            padding: 0 6px;
+            padding: 2px 10px 2px 10px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
         }
         .col-half:first-child {
-            border-right: 1px solid #000;
+            padding-left: 2px;
+            border-right: 1.2px solid #000;
+        }
+        .col-half:last-child {
+            padding-right: 2px;
         }
         .notice-box-stamp {
             border: 1.5px solid #000;
-            padding: 3px 8px;
+            padding: 6px 14px;
             text-align: center;
             font-weight: bold;
-            font-size: 11pt;
+            font-size: 12pt;
             display: inline-block;
-            line-height: 1.2;
+            line-height: 1.22;
         }
         .controller-box {
-            border: 1px solid #000;
-            padding: 3px 8px;
+            border: 1.2px solid #000;
+            padding: 5px 10px;
             text-align: center;
-            width: 180px;
+            width: 215px;
+            flex-shrink: 0;
+        }
+        .sig-space {
+            margin-top: 10px;
         }
         .checkbox-symbol {
             font-family: 'DejaVu Sans', 'Arial', sans-serif;
-            font-size: 11pt;
-            margin-right: 3px;
+            font-size: 11.5pt;
+            margin-right: 2px;
         }
 
         /* แถบเครื่องมือสั่งพิมพ์ด้านบน */
@@ -236,23 +276,27 @@ $emblemBase64 = file_exists($emblemPath) ? 'data:image/png;base64,' . base64_enc
         @media print {
             @page {
                 size: A4 portrait;
-                margin: 4mm 6mm 3mm 6mm;
+                margin: 7mm 10mm 7mm 10mm;
             }
             html, body {
                 width: 100% !important;
                 height: auto !important;
                 margin: 0 !important;
                 padding: 0 !important;
-                background: transparent !important;
+                background: #fff !important;
             }
             .page-container {
                 box-shadow: none !important;
                 border: none !important;
-                padding: 2mm 6mm 2mm 6mm !important;
+                padding: 0 !important;
                 width: 100% !important;
                 max-width: 100% !important;
-                height: auto !important;
+                min-height: 278mm !important;
+                height: 278mm !important;
                 margin: 0 !important;
+                display: flex !important;
+                flex-direction: column !important;
+                justify-content: space-between !important;
                 page-break-inside: avoid !important;
                 page-break-after: avoid !important;
                 page-break-before: avoid !important;
@@ -283,92 +327,113 @@ $emblemBase64 = file_exists($emblemPath) ? 'data:image/png;base64,' . base64_enc
 </div>
 
 <div class="page-container">
+    <!-- ส่วนบน: หัวเอกสารและเนื้อความคำขอ -->
+    <div class="section-block">
     <!-- มุมขวาบน -->
-    <div class="text-end" style="font-size: 13pt; line-height: 1.15; margin-bottom: 2px;">
-        <div>เลขที่ <span class="dots-inline" style="min-width: 90px;"><?= htmlspecialchars($b['doc_no'] ?? '') ?></span></div>
+    <div class="text-end" style="font-size: 13pt; line-height: 1.18; margin-bottom: 0;">
+        <div>เลขที่ <span class="dots-inline" style="min-width: 98px;"><?= htmlspecialchars($b['doc_no'] ?? '') ?></span></div>
         <div>คณะวิทยาการจัดการ</div>
     </div>
 
     <!-- ตราสัญลักษณ์และหัวเอกสาร (จัดวางตรงตามแบบฟอร์มต้นฉบับ) -->
-    <div style="position: relative; min-height: 62px; margin-bottom: 2px;">
+    <div style="position: relative; min-height: 60px; margin-bottom: 3px;">
         <!-- ตราสัญลักษณ์มหาวิทยาลัยนราธิวาสราชนครินทร์ (ตำแหน่งด้านซ้ายบนตามเอกสารจริง) -->
         <?php if ($emblemBase64): ?>
-        <div style="position: absolute; left: 10px; top: -3px;">
-            <img src="<?= $emblemBase64 ?>" alt="ตราสัญลักษณ์ มหาวิทยาลัยนราธิวาสราชนครินทร์" style="height: 64px; width: auto;">
+        <div style="position: absolute; left: 6px; top: -6px;">
+            <img src="<?= $emblemBase64 ?>" alt="ตราสัญลักษณ์ มหาวิทยาลัยนราธิวาสราชนครินทร์" style="height: 62px; width: auto;">
         </div>
         <?php endif; ?>
 
-        <div class="text-center" style="margin-left: 50px;">
-            <div class="fw-bold" style="font-size: 16.5pt; line-height: 1.15;">หนังสือขออนุญาตใช้รถยนต์</div>
-            <div class="fw-bold" style="font-size: 14.5pt; line-height: 1.2; margin-top: 1px;">คณะวิทยาการจัดการ มหาวิทยาลัยนราธิวาสราชนครินทร์</div>
-            <div style="font-size: 13.5pt; margin-top: 1px;">
-                วันที่ <span class="dots-inline" style="min-width: 30px;"><?= $createdParts['d'] ?></span> 
-                เดือน <span class="dots-inline" style="min-width: 85px;"><?= $createdParts['m'] ?></span> 
+        <div class="text-center" style="margin-left: 52px;">
+            <div class="fw-bold" style="font-size: 17pt; line-height: 1.15;">หนังสือขออนุญาตใช้รถยนต์</div>
+            <div class="fw-bold" style="font-size: 14.5pt; line-height: 1.18; margin-top: 1px;">คณะวิทยาการจัดการ มหาวิทยาลัยนราธิวาสราชนครินทร์</div>
+            <div style="font-size: 13.2pt; margin-top: 1px;">
+                วันที่ <span class="dots-inline" style="min-width: 32px;"><?= $createdParts['d'] ?></span> 
+                เดือน <span class="dots-inline" style="min-width: 82px;"><?= $createdParts['m'] ?></span> 
                 พ.ศ. <span class="dots-inline" style="min-width: 50px;"><?= $createdParts['y'] ?></span>
             </div>
         </div>
     </div>
 
     <!-- เรื่อง และ เรียน -->
-    <div style="margin-bottom: 2px; line-height: 1.25; font-size: 14pt;">
+    <div style="margin-bottom: 3px; line-height: 1.24; font-size: 13.8pt;">
         <div><strong>เรื่อง</strong>&nbsp;&nbsp;ขออนุญาตใช้รถยนต์</div>
         <div><strong>เรียน</strong>&nbsp;&nbsp;คณบดีคณะวิทยาการจัดการ</div>
     </div>
 
-    <!-- เนื้อความคำขอ (จัด 6 บรรทัด + จึงเรียนมาฯ ตรงตามแบบฟอร์มราชการต้นฉบับ 100%) -->
+    <!-- เนื้อความคำขอ (จัดบรรทัดให้เต็มหน้า อ่านง่าย และไม่ล้นขอบขวา) -->
     <div class="form-line indent">
         <span class="nowrap">ด้วยข้าพเจ้า (นาย/นาง/นางสาว)</span>
-        <span class="dots-fill" style="flex: 1.2;"><?= htmlspecialchars($b['requester_name']) ?></span>
+        <span class="dots-fill" style="flex: 1.1;"><?= htmlspecialchars($b['requester_name']) ?></span>
         <span class="nowrap">&nbsp;ตำแหน่ง&nbsp;</span>
-        <span class="dots-fill" style="flex: 1;"><?= htmlspecialchars($b['requester_position']) ?></span>
+        <?php
+        $reqPosLen = mb_strlen($b['requester_position'] ?? '');
+        $reqPosStyle = ($reqPosLen > 34) ? 'font-size: 12.2pt;' : (($reqPosLen > 26) ? 'font-size: 13pt;' : '');
+        ?>
+        <span class="dots-fill" style="flex: 1.2; <?= $reqPosStyle ?>"><?= htmlspecialchars($b['requester_position']) ?></span>
     </div>
 
     <div class="form-line">
         <span class="nowrap">สาขาวิชา&nbsp;</span>
         <span class="dots-fill" style="flex: 1.1;"><?= htmlspecialchars($b['requester_department']) ?></span>
         <span class="nowrap">&nbsp;มีความประสงค์ขอใช้รถยนต์ หมายเลขทะเบียน&nbsp;</span>
-        <span class="dots-fill" style="flex: 0.8; font-weight: bold;"><?= htmlspecialchars($b['plate_number']) ?></span>
+        <span class="dots-fill" style="flex: 0.75; font-weight: bold;"><?= htmlspecialchars($b['plate_number']) ?></span>
         <span class="nowrap">&nbsp;ของคณะวิทยาการจัดการ</span>
     </div>
 
     <?php
     $displayRouteFrom = str_replace('คณะวิทยาการจัดการ มหาวิทยาลัยนราธิวาสราชนครินทร์', 'คณะวิทยาการจัดการ', $b['route_from']);
+    $pLen = mb_strlen($b['purpose'] ?? '');
     $rfLen = mb_strlen($displayRouteFrom);
-    $rfStyle = ($rfLen > 40) ? 'font-size: 12.5pt; letter-spacing: -0.2px;' : (($rfLen > 30) ? 'font-size: 13pt;' : '');
-    $rtLen = mb_strlen($b['route_to']);
-    $rtStyle = ($rtLen > 35) ? 'font-size: 12.5pt;' : '';
+    $rtLen = mb_strlen($b['route_to'] ?? '');
+    $combinedLen = $pLen + $rfLen + $rtLen;
+    $useSplitRoute = ($combinedLen > 52);
+    $rtStyle = ($rtLen > 60) ? 'font-size: 11.8pt;' : (($rtLen > 42) ? 'font-size: 12.8pt;' : '');
     ?>
+    <?php if ($useSplitRoute): ?>
     <div class="form-line">
         <span class="nowrap">เพื่อใช้ในงาน&nbsp;</span>
-        <span class="dots-inline" style="min-width: 70px; flex-shrink: 0;"><?= htmlspecialchars($b['purpose']) ?></span>
-        <span class="nowrap">&nbsp;จากเส้นทาง&nbsp;</span>
-        <span class="dots-fill" style="flex: 1; min-width: 140px; <?= $rfStyle ?>"><?= htmlspecialchars($displayRouteFrom) ?></span>
-        <span class="nowrap">&nbsp;ถึง&nbsp;</span>
-        <span class="dots-inline" style="min-width: 70px; flex-shrink: 0; <?= $rtStyle ?>"><?= htmlspecialchars($b['route_to']) ?></span>
+        <span class="dots-fill-wrap" style="text-align: left; padding-left: 8px;"><?= htmlspecialchars($b['purpose']) ?></span>
     </div>
+    <div class="form-line wrap-line">
+        <span class="nowrap">จากเส้นทาง&nbsp;</span>
+        <span class="dots-inline" style="min-width: 105px;"><?= htmlspecialchars($displayRouteFrom) ?></span>
+        <span class="nowrap">&nbsp;ถึง&nbsp;</span>
+        <span class="dots-fill-wrap" style="text-align: left; padding-left: 8px; <?= $rtStyle ?>"><?= htmlspecialchars($b['route_to']) ?></span>
+    </div>
+    <?php else: ?>
+    <div class="form-line">
+        <span class="nowrap">เพื่อใช้ในงาน&nbsp;</span>
+        <span class="dots-fill" style="flex: 1.1;"><?= htmlspecialchars($b['purpose']) ?></span>
+        <span class="nowrap">&nbsp;จากเส้นทาง&nbsp;</span>
+        <span class="dots-fill" style="flex: 1;"><?= htmlspecialchars($displayRouteFrom) ?></span>
+        <span class="nowrap">&nbsp;ถึง&nbsp;</span>
+        <span class="dots-fill" style="flex: 1;"><?= htmlspecialchars($b['route_to']) ?></span>
+    </div>
+    <?php endif; ?>
 
     <div class="form-line">
         <span class="nowrap">ตั้งแต่วันที่&nbsp;</span>
-        <span class="dots-inline" style="min-width: 26px;"><?= $startParts['d'] ?></span>
+        <span class="dots-inline" style="min-width: 28px;"><?= $startParts['d'] ?></span>
         <span class="nowrap">&nbsp;เดือน&nbsp;</span>
-        <span class="dots-inline" style="min-width: 75px;"><?= $startParts['m'] ?></span>
+        <span class="dots-inline" style="min-width: 78px;"><?= $startParts['m'] ?></span>
         <span class="nowrap">&nbsp;พ.ศ.&nbsp;</span>
-        <span class="dots-inline" style="min-width: 45px;"><?= $startParts['y'] ?></span>
+        <span class="dots-inline" style="min-width: 46px;"><?= $startParts['y'] ?></span>
         <span class="nowrap">&nbsp;เวลา&nbsp;</span>
-        <span class="dots-inline" style="min-width: 45px;"><?= $startParts['time'] ?></span>
+        <span class="dots-inline" style="min-width: 48px;"><?= $startParts['time'] ?></span>
         <span class="nowrap">&nbsp;น. ถึงวันที่&nbsp;</span>
-        <span class="dots-inline" style="min-width: 26px;"><?= $endParts['d'] ?></span>
+        <span class="dots-inline" style="min-width: 28px;"><?= $endParts['d'] ?></span>
         <span class="nowrap">&nbsp;เดือน&nbsp;</span>
-        <span class="dots-inline" style="min-width: 75px;"><?= $endParts['m'] ?></span>
+        <span class="dots-inline" style="min-width: 78px;"><?= $endParts['m'] ?></span>
         <span class="nowrap">&nbsp;พ.ศ.&nbsp;</span>
-        <span class="dots-inline" style="min-width: 45px;"><?= $endParts['y'] ?></span>
+        <span class="dots-inline" style="min-width: 46px;"><?= $endParts['y'] ?></span>
     </div>
 
     <div class="form-line">
         <span class="nowrap">เวลา&nbsp;</span>
-        <span class="dots-inline" style="min-width: 45px;"><?= $endParts['time'] ?></span>
+        <span class="dots-inline" style="min-width: 48px;"><?= $endParts['time'] ?></span>
         <span class="nowrap">&nbsp;น. โดยมีผู้ร่วมทาง จำนวน&nbsp;</span>
-        <span class="dots-inline" style="min-width: 35px; font-weight: bold;"><?= $b['passenger_count'] ?></span>
+        <span class="dots-inline" style="min-width: 40px; font-weight: bold;"><?= $b['passenger_count'] ?></span>
         <span class="nowrap">&nbsp;คน และมอบหมายให้&nbsp;</span>
         <span class="dots-fill" style="flex: 1; font-weight: bold;"><?= htmlspecialchars($b['controller_name']) ?></span>
     </div>
@@ -377,111 +442,122 @@ $emblemBase64 = file_exists($emblemPath) ? 'data:image/png;base64,' . base64_enc
         <span class="nowrap">เป็นผู้ควบคุมการใช้รถยนต์ และรับผิดชอบหากมีความเสียหายเกิดขึ้นทุกประการในการขออนุญาตใช้รถในครั้งนี้</span>
     </div>
 
-    <div class="form-line indent" style="margin-top: 1px; margin-bottom: 1px;">
+    <div class="form-line indent" style="margin-top: 3px; margin-bottom: 2px;">
         <span>จึงเรียนมาเพื่อโปรดทราบและพิจารณา</span>
     </div>
 
     <!-- ส่วนลงชื่อผู้ขอ และผู้ควบคุมรถ -->
-    <div style="display: flex; justify-content: flex-end; align-items: flex-start; margin-top: 1px; margin-bottom: 1px; gap: 20px;">
+    <div style="display: flex; justify-content: flex-end; align-items: flex-start; margin-top: 4px; margin-bottom: 2px; gap: 18px;">
         <!-- ขอแสดงความนับถือ -->
-        <div style="text-align: center; width: 250px; font-size: 13.2pt; line-height: 1.18;">
+        <div style="text-align: center; width: 310px; font-size: 13.8pt; line-height: 1.3;">
             <div>ขอแสดงความนับถือ</div>
-            <div style="margin-top: 5px;">
-                ลงชื่อ <span class="dots-inline" style="min-width: 130px;">&nbsp;</span>
+            <div class="sig-space">
+                ลงชื่อ <span class="sig-line">&nbsp;</span>
             </div>
             <div style="margin-top: 1px;">
-                (<?= !empty($b['requester_name']) ? htmlspecialchars($b['requester_name']) : '<span class="dots-inline" style="min-width: 130px;">&nbsp;</span>' ?>)
+                (<?= !empty($b['requester_name']) ? htmlspecialchars($b['requester_name']) : '<span class="dots-inline" style="min-width: 145px;">&nbsp;</span>' ?>)
             </div>
-            <div style="margin-top: 1px;">
-                ตำแหน่ง <span class="dots-inline" style="min-width: 125px;"><?= htmlspecialchars($b['requester_position']) ?></span>
+            <div style="margin-top: 1px; display: flex; align-items: baseline; justify-content: center; gap: 4px;">
+                <span class="nowrap">ตำแหน่ง</span>
+                <?php
+                $sigPosStyle = ($reqPosLen > 32) ? 'font-size: 12pt;' : (($reqPosLen > 24) ? 'font-size: 12.8pt;' : '');
+                ?>
+                <span class="dots-fill" style="<?= $sigPosStyle ?>"><?= htmlspecialchars($b['requester_position']) ?></span>
             </div>
-            <div style="margin-top: 1px;">
-                <span class="dots-inline" style="min-width: 25px;"><?= $createdParts['d'] ?></span> /
-                <span class="dots-inline" style="min-width: 60px;"><?= $createdParts['m'] ?></span> /
-                <span class="dots-inline" style="min-width: 40px;"><?= $createdParts['y'] ?></span>
+            <div style="margin-top: 2px;">
+                <span class="dots-inline" style="min-width: 26px;"><?= $createdParts['d'] ?></span> /
+                <span class="dots-inline" style="min-width: 68px;"><?= $createdParts['m'] ?></span> /
+                <span class="dots-inline" style="min-width: 44px;"><?= $createdParts['y'] ?></span>
             </div>
         </div>
 
         <!-- กล่องผู้ควบคุมรถ -->
-        <div class="controller-box" style="font-size: 13.2pt; line-height: 1.18;">
-            <div class="fw-bold" style="font-size: 13.2pt; margin-bottom: 1px;">ผู้ควบคุมรถ</div>
-            <div style="margin-top: 5px;">
-                ลงชื่อ <span class="dots-inline" style="min-width: 120px;">&nbsp;</span>
+        <div class="controller-box" style="font-size: 13.8pt; line-height: 1.3;">
+            <div class="fw-bold" style="font-size: 14.2pt; margin-bottom: 1px;">ผู้ควบคุมรถ</div>
+            <div style="margin-top: 14px;">
+                ลงชื่อ <span class="sig-line" style="min-width: 130px;">&nbsp;</span>
             </div>
             <div style="margin-top: 1px;">
-                (<?= !empty($b['controller_name']) ? htmlspecialchars($b['controller_name']) : '<span class="dots-inline" style="min-width: 120px;">&nbsp;</span>' ?>)
+                (<?= !empty($b['controller_name']) ? htmlspecialchars($b['controller_name']) : '<span class="dots-inline" style="min-width: 125px;">&nbsp;</span>' ?>)
             </div>
-            <div style="margin-top: 1px;">
-                <span class="dots-inline" style="min-width: 25px;"><?= $createdParts['d'] ?></span> /
-                <span class="dots-inline" style="min-width: 50px;"><?= $createdParts['m'] ?></span> /
-                <span class="dots-inline" style="min-width: 38px;"><?= $createdParts['y'] ?></span>
+            <div style="margin-top: 2px;">
+                <span class="dots-inline" style="min-width: 26px;"><?= $createdParts['d'] ?></span> /
+                <span class="dots-inline" style="min-width: 62px;"><?= $createdParts['m'] ?></span> /
+                <span class="dots-inline" style="min-width: 42px;"><?= $createdParts['y'] ?></span>
             </div>
         </div>
+    </div>
     </div>
 
     <div class="divider"></div>
 
     <!-- สองคอลัมน์: อาคารสถานที่ vs หัวหน้าสำนักงาน -->
-    <div class="two-cols" style="font-size: 13.2pt;">
+    <?php
+    $assignedDriverDisplay = preg_replace('/^นาย\s*/u', '', trim($app['office_driver_assigned'] ?? ''));
+    $ackDriverDisplay = preg_replace('/^นาย\s*/u', '', trim($app['driver_signer'] ?? $app['office_driver_assigned'] ?? 'นายธเนศ อินเอิบ'));
+    ?>
+    <div class="two-cols section-block" style="font-size: 13.2pt; line-height: 1.24;">
         <!-- ด้านซ้าย: หัวหน้างานอาคารสถานที่ -->
         <div class="col-half">
-            <div class="fw-bold" style="font-size: 13.2pt; margin-bottom: 1px;">ความเห็นของหัวหน้างานอาคารสถานที่</div>
-            <div style="margin-top: 1px;">
-                <span class="checkbox-symbol"><?= (($app['facility_status'] ?? '') == 'approved') ? '(&nbsp;✓&nbsp;)' : '(&nbsp;&nbsp;&nbsp;)' ?></span> เห็นชอบ
-                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-                <span class="checkbox-symbol"><?= (!empty($app['facility_fuel'])) ? '(&nbsp;✓&nbsp;)' : '(&nbsp;&nbsp;&nbsp;)' ?></span> ค่าน้ำมันเชื้อเพลิง
+            <div>
+                <div class="fw-bold" style="font-size: 14pt; margin-bottom: 3px;">ความเห็นของหัวหน้างานอาคารสถานที่</div>
+                <div style="margin-top: 2px; display: flex; align-items: baseline;">
+                    <span style="min-width: 105px;"><span class="checkbox-symbol"><?= (($app['facility_status'] ?? '') == 'approved') ? '(&nbsp;✓&nbsp;)' : '(&nbsp;&nbsp;&nbsp;)' ?></span> เห็นชอบ</span>
+                    <span><span class="checkbox-symbol"><?= (!empty($app['facility_fuel'])) ? '(&nbsp;✓&nbsp;)' : '(&nbsp;&nbsp;&nbsp;)' ?></span> ค่าน้ำมันเชื้อเพลิง</span>
+                </div>
+                <div style="margin-top: 2px; display: flex; align-items: baseline;">
+                    <span style="min-width: 105px;"><span class="checkbox-symbol"><?= (($app['facility_status'] ?? '') == 'rejected') ? '(&nbsp;✓&nbsp;)' : '(&nbsp;&nbsp;&nbsp;)' ?></span> ไม่เห็นชอบ</span>
+                    <span><span class="checkbox-symbol"><?= (!empty($app['facility_allowance'])) ? '(&nbsp;✓&nbsp;)' : '(&nbsp;&nbsp;&nbsp;)' ?></span> เบี้ยเลี้ยง/ค่าตอบแทน</span>
+                </div>
+                <div style="margin-top: 2px; display: flex; align-items: baseline;">
+                    <span class="nowrap"><span class="checkbox-symbol"><?= (!empty($app['facility_other'])) ? '(&nbsp;✓&nbsp;)' : '(&nbsp;&nbsp;&nbsp;)' ?></span> อื่นๆ ระบุ&nbsp;</span>
+                    <span class="dots-fill"><?= htmlspecialchars($app['facility_other'] ?? '') ?></span>
+                </div>
             </div>
-            <div style="margin-top: 1px;">
-                <span class="checkbox-symbol"><?= (($app['facility_status'] ?? '') == 'rejected') ? '(&nbsp;✓&nbsp;)' : '(&nbsp;&nbsp;&nbsp;)' ?></span> ไม่เห็นชอบ
-                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-                <span class="checkbox-symbol"><?= (!empty($app['facility_allowance'])) ? '(&nbsp;✓&nbsp;)' : '(&nbsp;&nbsp;&nbsp;)' ?></span> เบี้ยเลี้ยง/ค่าตอบแทน
-            </div>
-            <div style="margin-top: 1px; display: flex; align-items: baseline;">
-                <span class="nowrap"><span class="checkbox-symbol"><?= (!empty($app['facility_other'])) ? '(&nbsp;✓&nbsp;)' : '(&nbsp;&nbsp;&nbsp;)' ?></span> อื่นๆ ระบุ&nbsp;</span>
-                <span class="dots-fill" style="min-width: 140px;"><?= htmlspecialchars($app['facility_other'] ?? '') ?></span>
-            </div>
-            <div style="margin-top: 5px; text-align: center; line-height: 1.2;">
-                ลงชื่อ <span class="dots-inline" style="min-width: 130px;">&nbsp;</span><br>
+            <div class="sig-space" style="text-align: center; line-height: 1.24;">
+                ลงชื่อ <span class="sig-line">&nbsp;</span><br>
                 (<?= (!empty($app['facility_status'])) ? htmlspecialchars($app['facility_signer'] ?? 'นายเอกสิทธิ์ คงพิทักษ์') : 'นายเอกสิทธิ์ คงพิทักษ์' ?>)<br>
                 หัวหน้างานอาคารสถานที่<br>
                 <span style="display: inline-block; margin-top: 1px;">
-                    <span class="dots-inline" style="min-width: 25px;"><?= (!empty($app['facility_signed_at'])) ? date('j', strtotime($app['facility_signed_at'])) : '' ?></span> /
-                    <span class="dots-inline" style="min-width: 45px;"><?= (!empty($app['facility_signed_at'])) ? parseDateParts($app['facility_signed_at'])['m'] : '' ?></span> /
-                    <span class="dots-inline" style="min-width: 38px;"><?= (!empty($app['facility_signed_at'])) ? (date('Y', strtotime($app['facility_signed_at'])) + 543) : '' ?></span>
+                    <span class="dots-inline" style="min-width: 26px;"><?= (!empty($app['facility_signed_at'])) ? date('j', strtotime($app['facility_signed_at'])) : '' ?></span> /
+                    <span class="dots-inline" style="min-width: 65px;"><?= (!empty($app['facility_signed_at'])) ? parseDateParts($app['facility_signed_at'])['m'] : '' ?></span> /
+                    <span class="dots-inline" style="min-width: 42px;"><?= (!empty($app['facility_signed_at'])) ? (date('Y', strtotime($app['facility_signed_at'])) + 543) : '' ?></span>
                 </span>
             </div>
         </div>
 
         <!-- ด้านขวา: หัวหน้าสำนักงานคณบดี -->
         <div class="col-half">
-            <div class="fw-bold" style="font-size: 13.2pt; margin-bottom: 1px;">ความเห็นของหัวหน้าสำนักงาน</div>
-            <div style="margin-top: 1px; display: flex; align-items: baseline;">
-                <span class="checkbox-symbol"><?= (($app['office_status'] ?? '') == 'approved') ? '(&nbsp;✓&nbsp;)' : '(&nbsp;&nbsp;&nbsp;)' ?></span> 
-                <span class="nowrap">ควรอนุญาตให้นาย&nbsp;</span>
-                <span class="dots-fill" style="min-width: 70px; font-weight: bold;"><?= htmlspecialchars($app['office_driver_assigned'] ?? '') ?></span>
-                <span class="nowrap">&nbsp;ปฏิบัติหน้าที่พนักงานขับรถ</span>
-            </div>
-            <div style="margin-top: 1px; display: flex; align-items: baseline;">
-                <span class="nowrap"><span class="checkbox-symbol"><?= (($app['office_status'] ?? '') == 'rejected') ? '(&nbsp;✓&nbsp;)' : '(&nbsp;&nbsp;&nbsp;)' ?></span> ไม่อนุญาต เพราะ&nbsp;</span>
-                <span class="dots-fill" style="min-width: 120px;"><?= htmlspecialchars($app['office_reason'] ?? '') ?></span>
-            </div>
-            <div style="margin-top: 1px; display: flex; align-items: baseline;">
-                <span class="nowrap"><span class="checkbox-symbol"><?= (!empty($app['office_other'])) ? '(&nbsp;✓&nbsp;)' : '(&nbsp;&nbsp;&nbsp;)' ?></span> อื่นๆ&nbsp;</span>
-                <span class="dots-fill" style="min-width: 160px;"><?= htmlspecialchars($app['office_other'] ?? '') ?></span>
+            <div>
+                <div class="fw-bold" style="font-size: 14pt; margin-bottom: 3px;">ความเห็นของหัวหน้าสำนักงาน</div>
+                <div style="margin-top: 2px; display: flex; align-items: baseline;">
+                    <span class="checkbox-symbol"><?= (($app['office_status'] ?? '') == 'approved') ? '(&nbsp;✓&nbsp;)' : '(&nbsp;&nbsp;&nbsp;)' ?></span> 
+                    <span class="nowrap">ควรอนุญาตให้นาย&nbsp;</span>
+                    <span class="dots-fill" style="min-width: 55px; font-weight: bold;"><?= htmlspecialchars($assignedDriverDisplay) ?></span>
+                    <span class="nowrap" style="font-size: 12.2pt;">&nbsp;ปฏิบัติหน้าที่พนักงานขับรถ</span>
+                </div>
+                <div style="margin-top: 2px; display: flex; align-items: baseline;">
+                    <span class="nowrap"><span class="checkbox-symbol"><?= (($app['office_status'] ?? '') == 'rejected') ? '(&nbsp;✓&nbsp;)' : '(&nbsp;&nbsp;&nbsp;)' ?></span> ไม่อนุญาต เพราะ&nbsp;</span>
+                    <span class="dots-fill"><?= htmlspecialchars($app['office_reason'] ?? '') ?></span>
+                </div>
+                <div style="margin-top: 2px; display: flex; align-items: baseline;">
+                    <span class="nowrap"><span class="checkbox-symbol"><?= (!empty($app['office_other'])) ? '(&nbsp;✓&nbsp;)' : '(&nbsp;&nbsp;&nbsp;)' ?></span> อื่นๆ&nbsp;</span>
+                    <span class="dots-fill"><?= htmlspecialchars($app['office_other'] ?? '') ?></span>
+                </div>
             </div>
             <?php
             $officeSignerInfo = getOfficeSignerInfo($app['office_signer'] ?? '');
-            $officeNameStyle = (mb_strlen($officeSignerInfo['name']) > 30) ? 'font-size: 11.8pt;' : '';
-            $officeTitleStyle = $officeSignerInfo['is_acting'] ? 'font-size: 11.2pt; line-height: 1.15;' : '';
+            $officeNameStyle = (mb_strlen($officeSignerInfo['name']) > 30) ? 'font-size: 12pt;' : '';
+            $officeTitleStyle = $officeSignerInfo['is_acting'] ? 'font-size: 11.4pt; line-height: 1.18;' : '';
             ?>
-            <div style="margin-top: 5px; text-align: center; line-height: 1.2;">
-                ลงชื่อ <span class="dots-inline" style="min-width: 130px;">&nbsp;</span><br>
+            <div class="sig-space" style="text-align: center; line-height: 1.24;">
+                ลงชื่อ <span class="sig-line">&nbsp;</span><br>
                 <span style="<?= $officeNameStyle ?>">(<?= htmlspecialchars($officeSignerInfo['name']) ?>)</span><br>
                 <span style="<?= $officeTitleStyle ?>"><?= htmlspecialchars($officeSignerInfo['title']) ?></span><br>
                 <span style="display: inline-block; margin-top: 1px;">
-                    <span class="dots-inline" style="min-width: 25px;"><?= (!empty($app['office_signed_at'])) ? date('j', strtotime($app['office_signed_at'])) : '' ?></span> /
-                    <span class="dots-inline" style="min-width: 45px;"><?= (!empty($app['office_signed_at'])) ? parseDateParts($app['office_signed_at'])['m'] : '' ?></span> /
-                    <span class="dots-inline" style="min-width: 38px;"><?= (!empty($app['office_signed_at'])) ? (date('Y', strtotime($app['office_signed_at'])) + 543) : '' ?></span>
+                    <span class="dots-inline" style="min-width: 26px;"><?= (!empty($app['office_signed_at'])) ? date('j', strtotime($app['office_signed_at'])) : '' ?></span> /
+                    <span class="dots-inline" style="min-width: 65px;"><?= (!empty($app['office_signed_at'])) ? parseDateParts($app['office_signed_at'])['m'] : '' ?></span> /
+                    <span class="dots-inline" style="min-width: 42px;"><?= (!empty($app['office_signed_at'])) ? (date('Y', strtotime($app['office_signed_at'])) + 543) : '' ?></span>
                 </span>
             </div>
         </div>
@@ -490,25 +566,25 @@ $emblemBase64 = file_exists($emblemPath) ? 'data:image/png;base64,' . base64_enc
     <div class="divider"></div>
 
     <!-- ส่วนคำสั่งคณบดี -->
-    <div style="font-size: 13.2pt;">
-        <div class="fw-bold" style="font-size: 13.2pt; margin-bottom: 1px;">คำสั่ง</div>
-        <div style="margin-top: 1px; font-size: 13.2pt; display: flex; align-items: baseline;">
+    <div class="section-block" style="font-size: 13.5pt; line-height: 1.24;">
+        <div class="fw-bold" style="font-size: 14pt; margin-bottom: 3px;">คำสั่ง</div>
+        <div style="margin-top: 2px; display: flex; align-items: baseline;">
             <span class="nowrap"><span class="checkbox-symbol"><?= (($app['dean_status'] ?? '') == 'approved') ? '(&nbsp;✓&nbsp;)' : '(&nbsp;&nbsp;&nbsp;)' ?></span> อนุญาต</span>
-            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
             <span class="nowrap"><span class="checkbox-symbol"><?= (($app['dean_status'] ?? '') == 'rejected') ? '(&nbsp;✓&nbsp;)' : '(&nbsp;&nbsp;&nbsp;)' ?></span> ไม่อนุญาต เพราะ&nbsp;</span>
-            <span class="dots-fill" style="min-width: 120px;"><?= htmlspecialchars($app['dean_reason'] ?? '') ?></span>
-            &nbsp;&nbsp;&nbsp;
+            <span class="dots-fill" style="min-width: 130px;"><?= htmlspecialchars($app['dean_reason'] ?? '') ?></span>
+            &nbsp;&nbsp;&nbsp;&nbsp;
             <span class="nowrap"><span class="checkbox-symbol"><?= (!empty($app['dean_other'])) ? '(&nbsp;✓&nbsp;)' : '(&nbsp;&nbsp;&nbsp;)' ?></span> อื่นๆ ระบุ&nbsp;</span>
-            <span class="dots-fill" style="min-width: 110px;"><?= htmlspecialchars($app['dean_other'] ?? '') ?></span>
+            <span class="dots-fill" style="min-width: 120px;"><?= htmlspecialchars($app['dean_other'] ?? '') ?></span>
         </div>
-        <div style="margin-top: 5px; text-align: center; line-height: 1.2;">
-            ลงชื่อ <span class="dots-inline" style="min-width: 150px;">&nbsp;</span><br>
+        <div style="margin-top: 10px; text-align: center; line-height: 1.24;">
+            ลงชื่อ <span class="sig-line" style="min-width: 170px;">&nbsp;</span><br>
             (<?= (!empty($app['dean_status'])) ? htmlspecialchars($app['dean_signer'] ?? 'อาจารย์ ดร.สุมาลี กรดกางกั้น') : 'อาจารย์ ดร.สุมาลี กรดกางกั้น' ?>)<br>
             คณบดีคณะวิทยาการจัดการ<br>
             <span style="display: inline-block; margin-top: 1px;">
-                <span class="dots-inline" style="min-width: 25px;"><?= (!empty($app['dean_signed_at'])) ? date('j', strtotime($app['dean_signed_at'])) : '' ?></span> /
-                <span class="dots-inline" style="min-width: 45px;"><?= (!empty($app['dean_signed_at'])) ? parseDateParts($app['dean_signed_at'])['m'] : '' ?></span> /
-                <span class="dots-inline" style="min-width: 38px;"><?= (!empty($app['dean_signed_at'])) ? (date('Y', strtotime($app['dean_signed_at'])) + 543) : '' ?></span>
+                <span class="dots-inline" style="min-width: 28px;"><?= (!empty($app['dean_signed_at'])) ? date('j', strtotime($app['dean_signed_at'])) : '' ?></span> /
+                <span class="dots-inline" style="min-width: 68px;"><?= (!empty($app['dean_signed_at'])) ? parseDateParts($app['dean_signed_at'])['m'] : '' ?></span> /
+                <span class="dots-inline" style="min-width: 44px;"><?= (!empty($app['dean_signed_at'])) ? (date('Y', strtotime($app['dean_signed_at'])) + 543) : '' ?></span>
             </span>
         </div>
     </div>
@@ -516,29 +592,29 @@ $emblemBase64 = file_exists($emblemPath) ? 'data:image/png;base64,' . base64_enc
     <div class="divider"></div>
 
     <!-- ส่วนบันทึกพนักงานขับรถ -->
-    <div style="font-size: 13.2pt;">
-        <div class="text-center fw-bold" style="font-size: 13.2pt; margin-bottom: 1px;">บันทึกพนักงานขับรถ</div>
-        <div style="margin-top: 1px; font-size: 13.2pt; display: flex; align-items: baseline;">
+    <div class="section-block" style="font-size: 13.5pt; line-height: 1.24;">
+        <div class="text-center fw-bold" style="font-size: 14pt; margin-bottom: 3px;">บันทึกพนักงานขับรถ</div>
+        <div style="margin-top: 2px; display: flex; align-items: baseline;">
             <span class="nowrap">ข้าพเจ้านาย&nbsp;</span>
-            <span class="dots-fill" style="min-width: 180px; font-weight: bold;"><?= htmlspecialchars($app['driver_signer'] ?? $app['office_driver_assigned'] ?? 'นายธเนศ อินเอิบ') ?></span>
+            <span class="dots-fill" style="min-width: 180px; font-weight: bold;"><?= htmlspecialchars($ackDriverDisplay) ?></span>
             <span class="nowrap">&nbsp;ได้รับทราบการขอใช้รถยนต์แล้ว</span>
         </div>
 
-        <div style="margin-top: 4px; display: flex; justify-content: space-between; align-items: center;">
+        <div style="margin-top: 6px; display: flex; justify-content: space-between; align-items: flex-end;">
             <!-- กล่องข้อความกรอบซ้าย -->
-            <div class="notice-box-stamp">
+            <div class="notice-box-stamp" style="margin-bottom: 4px;">
                 ขออนุญาตให้แล้วเสร็จ<br>ก่อนใช้รถอย่างน้อย 1 วัน
             </div>
 
             <!-- ส่วนลงชื่อพนักงานขับรถ -->
-            <div style="text-align: center; width: 240px; line-height: 1.2;">
-                ลงชื่อ <span class="dots-inline" style="min-width: 130px;">&nbsp;</span><br>
+            <div style="text-align: center; width: 250px; line-height: 1.24;">
+                ลงชื่อ <span class="sig-line">&nbsp;</span><br>
                 (<?= (!empty($app['driver_ack_status'])) ? htmlspecialchars($app['driver_signer'] ?? 'นายธเนศ อินเอิบ') : 'นายธเนศ อินเอิบ' ?>)<br>
                 พนักงานขับรถยนต์<br>
                 <span style="display: inline-block; margin-top: 1px;">
-                    <span class="dots-inline" style="min-width: 25px;"><?= (!empty($app['driver_acknowledged_at'])) ? date('j', strtotime($app['driver_acknowledged_at'])) : '' ?></span> /
-                    <span class="dots-inline" style="min-width: 45px;"><?= (!empty($app['driver_acknowledged_at'])) ? parseDateParts($app['driver_acknowledged_at'])['m'] : '' ?></span> /
-                    <span class="dots-inline" style="min-width: 38px;"><?= (!empty($app['driver_acknowledged_at'])) ? (date('Y', strtotime($app['driver_acknowledged_at'])) + 543) : '' ?></span>
+                    <span class="dots-inline" style="min-width: 26px;"><?= (!empty($app['driver_acknowledged_at'])) ? date('j', strtotime($app['driver_acknowledged_at'])) : '' ?></span> /
+                    <span class="dots-inline" style="min-width: 65px;"><?= (!empty($app['driver_acknowledged_at'])) ? parseDateParts($app['driver_acknowledged_at'])['m'] : '' ?></span> /
+                    <span class="dots-inline" style="min-width: 42px;"><?= (!empty($app['driver_acknowledged_at'])) ? (date('Y', strtotime($app['driver_acknowledged_at'])) + 543) : '' ?></span>
                 </span>
             </div>
         </div>
