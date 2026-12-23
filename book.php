@@ -7,6 +7,7 @@ require_once __DIR__ . '/includes/auth.php';
 requireLogin();
 
 $vehicles = $pdo->query("SELECT * FROM vehicles WHERE status = 'active'")->fetchAll();
+$requesterPrefixes = ['นาง', 'นางสาว', 'นาย', 'อาจารย์', 'อาจารย์ ดร.', 'ผู้ช่วยศาสตราจารย์', 'ผู้ช่วยศาสตราจารย์ ดร.'];
 $error = '';
 $success = '';
 
@@ -19,6 +20,10 @@ if (empty($_SESSION['captcha_ans']) || (($_SERVER['REQUEST_METHOD'] ?? '') === '
 }
 
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
+    $requester_prefix = trim($_POST['requester_prefix'] ?? '');
+    if (!in_array($requester_prefix, $requesterPrefixes, true)) {
+        $requester_prefix = '';
+    }
     $requester_name = trim($_POST['requester_name'] ?? '');
     $requester_position = trim($_POST['requester_position'] ?? '');
     $requester_department = trim($_POST['requester_department'] ?? '');
@@ -123,7 +128,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
 
     // ตรวจสอบความถูกต้องของข้อมูลทั่วไป
     if (empty($error)) {
-        if (empty($requester_name) || empty($requester_position) || empty($requester_department) ||
+        if (empty($requester_prefix) || empty($requester_name) || empty($requester_position) || empty($requester_department) ||
             empty($vehicle_id) || empty($purpose) || empty($route_from) || empty($route_to) ||
             empty($start_date) || empty($start_time) || empty($end_date) || empty($end_time) || empty($controller_name)) {
             $error = 'กรุณากรอกข้อมูลให้ครบถ้วนทุกช่องที่มีเครื่องหมายดอกจัน (*)';
@@ -212,12 +217,12 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                     }
                     $insertBooking = $pdo->prepare("
                         INSERT INTO bookings (
-                            doc_no, created_date, created_at, user_id, requester_name, requester_position, requester_department,
+                            doc_no, created_date, created_at, user_id, requester_prefix, requester_name, requester_position, requester_department,
                             requester_phone, vehicle_id, plate_number, purpose, route_from, route_to, start_datetime, end_datetime,
                             passenger_count, passenger_names, controller_name, status,
                             client_ip, user_agent, is_flagged_fake
                         ) VALUES (
-                            ?, ?, ?, ?, ?, ?, ?,
+                            ?, ?, ?, ?, ?, ?, ?, ?,
                             ?, ?, ?, ?, ?, ?, ?, ?,
                             ?, ?, ?, 'pending_facility',
                             ?, ?, 0
@@ -228,6 +233,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                         $todayDate,
                         $nowDateTime,
                         $validUserId,
+                        $requester_prefix,
                         $requester_name,
                         $requester_position,
                         $requester_department,
@@ -391,19 +397,31 @@ require_once __DIR__ . '/includes/header.php';
                         <?php endif; ?>
                     </div>
                     <div class="row g-3">
-                        <div class="col-md-4">
+                        <div class="col-md-3">
+                            <label class="form-label fw-semibold">คำนำหน้า <span class="text-danger">*</span></label>
+                            <?php $selectedRequesterPrefix = $_POST['requester_prefix'] ?? ($currentUser['prefix'] ?? ''); ?>
+                            <select name="requester_prefix" class="form-select" required>
+                                <option value="">-- เลือกคำนำหน้า --</option>
+                                <?php foreach ($requesterPrefixes as $prefix): ?>
+                                    <option value="<?= htmlspecialchars($prefix) ?>" <?= $selectedRequesterPrefix === $prefix ? 'selected' : '' ?>>
+                                        <?= htmlspecialchars($prefix) ?>
+                                    </option>
+                                <?php endforeach; ?>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
                             <label class="form-label fw-semibold">ชื่อ-นามสกุล ผู้ขอใช้รถ <span class="text-danger">*</span></label>
                             <input type="text" name="requester_name" class="form-control" 
                                    value="<?= htmlspecialchars($_POST['requester_name'] ?? $currentUser['fullname'] ?? '') ?>" 
                                    placeholder="ระบุชื่อ-นามสกุลผู้ขอใช้รถ" required>
                         </div>
-                        <div class="col-md-3">
+                        <div class="col-md-2">
                             <label class="form-label fw-semibold">ตำแหน่ง <span class="text-danger">*</span></label>
                             <input type="text" name="requester_position" class="form-control" 
                                    value="<?= htmlspecialchars($_POST['requester_position'] ?? $currentUser['position'] ?? '') ?>" 
                                    placeholder="เช่น อาจารย์ประจำสาขาวิชา" required>
                         </div>
-                        <div class="col-md-3">
+                        <div class="col-md-2">
                             <label class="form-label fw-semibold">หน่วยงาน <span class="text-danger">*</span></label>
                             <input type="text" name="requester_department" class="form-control" 
                                    value="<?= htmlspecialchars($_POST['requester_department'] ?? $currentUser['department'] ?? '') ?>" 

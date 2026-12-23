@@ -259,6 +259,7 @@ if ($dbDriver === 'mysql') {
         doc_no VARCHAR(100) UNIQUE,
         created_date DATE NOT NULL,
         user_id INT,
+        requester_prefix VARCHAR(50),
         requester_name VARCHAR(255) NOT NULL,
         requester_position VARCHAR(255) NOT NULL,
         requester_department VARCHAR(255) NOT NULL,
@@ -360,6 +361,7 @@ if ($dbDriver === 'mysql') {
         doc_no VARCHAR(100) UNIQUE,
         created_date DATE NOT NULL,
         user_id INT,
+        requester_prefix VARCHAR(50),
         requester_name VARCHAR(255) NOT NULL,
         requester_position VARCHAR(255) NOT NULL,
         requester_department VARCHAR(255) NOT NULL,
@@ -465,6 +467,7 @@ if ($dbDriver === 'mysql') {
         doc_no TEXT UNIQUE,
         created_date DATE NOT NULL,
         user_id INTEGER,
+        requester_prefix TEXT,
         requester_name TEXT NOT NULL,
         requester_position TEXT NOT NULL,
         requester_department TEXT NOT NULL,
@@ -696,6 +699,21 @@ if ($vehCount == 0) {
     // บันทึก Lock File แสดงว่าระบบโครงสร้างฐานข้อมูลพร้อมทำงานแล้ว
     @file_put_contents($dbInitLock, date('Y-m-d H:i:s'));
 }
+
+// Add the selected requester prefix to existing deployments as well as fresh databases.
+try {
+    if ($dbDriver === 'pgsql') {
+        $pdo->exec("ALTER TABLE bookings ADD COLUMN IF NOT EXISTS requester_prefix VARCHAR(50)");
+    } elseif ($dbDriver === 'mysql') {
+        $column = $pdo->query("SHOW COLUMNS FROM bookings LIKE 'requester_prefix'")->fetch();
+        if (!$column) $pdo->exec("ALTER TABLE bookings ADD COLUMN requester_prefix VARCHAR(50) NULL");
+    } elseif ($dbDriver === 'sqlite') {
+        $existingCols = $pdo->query("PRAGMA table_info(bookings)")->fetchAll(PDO::FETCH_COLUMN, 1);
+        if (!in_array('requester_prefix', $existingCols, true)) {
+            $pdo->exec("ALTER TABLE bookings ADD COLUMN requester_prefix TEXT");
+        }
+    }
+} catch (Exception $e) {}
 
 // ระบบคำขอใช้รถยนต์เริ่มต้นในสถานะว่าง พร้อมรับการจองจริงใหม่ (Clean Slate for Real Bookings)
 

@@ -23,6 +23,7 @@ if (!$b) {
         'id' => 0,
         'doc_no' => 'วจก. ...../2570',
         'created_date' => date('Y-m-d'),
+        'requester_prefix' => '',
         'requester_name' => '',
         'requester_position' => '',
         'requester_department' => '',
@@ -365,7 +366,7 @@ $emblemBase64 = file_exists($emblemPath) ? 'data:image/png;base64,' . base64_enc
 
     <!-- เนื้อความคำขอ (จัดบรรทัดให้เต็มหน้า อ่านง่าย และไม่ล้นขอบขวา) -->
     <div class="form-line indent">
-        <span class="nowrap">ด้วยข้าพเจ้า (นาย/นาง/นางสาว)</span>
+        <span class="nowrap">ด้วยข้าพเจ้า (<?= !empty($b['requester_prefix']) ? htmlspecialchars($b['requester_prefix']) : 'นาย/นาง/นางสาว' ?>)</span>
         <span class="dots-fill" style="flex: 1.1;"><?= htmlspecialchars($b['requester_name']) ?></span>
         <span class="nowrap">&nbsp;ตำแหน่ง&nbsp;</span>
         <?php
