@@ -377,7 +377,7 @@ $emblemBase64 = file_exists($emblemPath) ? 'data:image/png;base64,' . base64_enc
     </div>
 
     <div class="form-line">
-        <span class="nowrap">สาขาวิชา&nbsp;</span>
+        <span class="nowrap">หน่วยงาน&nbsp;</span>
         <span class="dots-fill" style="flex: 1.1;"><?= htmlspecialchars($b['requester_department']) ?></span>
         <span class="nowrap">&nbsp;มีความประสงค์ขอใช้รถยนต์ หมายเลขทะเบียน&nbsp;</span>
         <span class="dots-fill" style="flex: 0.75; font-weight: bold;"><?= htmlspecialchars($b['plate_number']) ?></span>
