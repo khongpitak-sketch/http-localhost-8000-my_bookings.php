@@ -404,10 +404,10 @@ require_once __DIR__ . '/includes/header.php';
                                    placeholder="เช่น อาจารย์ประจำสาขาวิชา" required>
                         </div>
                         <div class="col-md-3">
-                            <label class="form-label fw-semibold">สาขาวิชา / หน่วยงาน <span class="text-danger">*</span></label>
+                            <label class="form-label fw-semibold">หน่วยงาน <span class="text-danger">*</span></label>
                             <input type="text" name="requester_department" class="form-control" 
                                    value="<?= htmlspecialchars($_POST['requester_department'] ?? $currentUser['department'] ?? '') ?>" 
-                                   placeholder="เช่น สาขาวิชาการจัดการ" required>
+                                   placeholder="เช่น สำนักงานคณบดี" required>
                         </div>
                         <div class="col-md-2">
                             <label class="form-label fw-semibold">เบอร์โทรศัพท์</label>
